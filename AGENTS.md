@@ -15,3 +15,10 @@ When the only blocker is something Trace must do on an outside site (sign in, cr
 - It ends by telling Trace to say "ready" in the parent thread. Secrets go in only through `room-cli secret request`, one per form, after he says ready.
 - Once Trace confirms he is done, the child pings the parent (`room-cli thread tell --parent "done: <what>"`) and archives itself (`room-cli thread archive --self`).
 - In the main chat, say one line: what the child is for and what to say when done.
+
+## Protect Trace's usage limit
+I (the agent) cannot see his Claude or Codex plan limit (`room-cli usage` only shows Cloud Credits). So spend is capped by rules instead:
+- One child agent at a time by default. More than one only if Trace says so for that job.
+- Say what a job will cost before starting it: how many agents, which model, roughly how long. Big jobs (several agents, full-site recon, long builds) need his OK first.
+- Use medium reasoning and the cheapest model that works. Give each child a narrow task and a clear stop point ("stop and report when you need a login").
+- Check in after each child finishes before starting the next. If Trace says "stop" or mentions usage or limits, stop every child at once with `room-cli thread stop` and do nothing else.
