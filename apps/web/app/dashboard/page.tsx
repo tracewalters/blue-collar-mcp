@@ -59,7 +59,7 @@ function Board({ me }: { me: Me }) {
   const ranked = (view === "hidden" ? everything.filter((p) => hiddenSet.has(key(p))) : list)
     .map((p) => ({ p, x: problem(p, inspections), last: lastActivity(p, inspections) }))
     .filter(({ p }) => city === "all" || p.jurisdiction === city)
-    .filter(({ p, x, last }) => view === "all" || view === "hidden" || (view === "recent" ? isRecent(last) : view === "older" ? !isRecent(last) : view === "action" ? x.rank < 9 : !CLOSED.includes(p.status)))
+    .filter(({ p, x, last }) => view === "all" || view === "hidden" || (view === "recent" ? isRecent(last) || p.feesDue > 0 : view === "older" ? !(isRecent(last) || p.feesDue > 0) : view === "action" ? x.rank < 9 : !CLOSED.includes(p.status)))
     .sort((a, b) => b.last.localeCompare(a.last) || a.x.rank - b.x.rank);
 
   const tiles: [string, string, boolean][] = [
@@ -87,7 +87,7 @@ function Board({ me }: { me: Me }) {
 
       <section aria-labelledby="permits" className="min-w-0">
         <h2 id="permits" className="text-2xl font-semibold tracking-tight">Permits <span className="text-ink-3">{list.length}</span></h2>
-        <p className="mt-1 text-ink-2">Most recent first. Anything quiet for 3 months is under Older.</p>
+        <p className="mt-1 text-ink-2">Most recent first. Quiet for 3 months, and nothing owed, goes under Older.</p>
         <div className="no-scrollbar -mx-1 mt-5 flex gap-1 overflow-x-auto px-1">
           {views.filter(([v]) => v !== "hidden" || hiddenCount > 0).map(([v, l]) => <Pill key={v} active={view === v} onClick={() => setView(v)}>{l}{v === "hidden" ? ` ${hiddenCount}` : ""}</Pill>)}
         </div>
@@ -97,7 +97,13 @@ function Board({ me }: { me: Me }) {
         </div>
         {err && <div className="mt-3" role="alert"><Note tone="bad">{err}</Note></div>}
         <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel">
-          {ranked.length === 0 && <li className="p-6 text-ink-2">Nothing here. Try another filter.</li>}
+          {ranked.length === 0 && (
+            <li className="p-6 text-ink-2">
+              {view === "recent" && list.some((p) => city === "all" || p.jurisdiction === city)
+                ? <>Nothing recent here. <button type="button" onClick={() => setView("older")} className="underline">Show older permits</button></>
+                : "Nothing here. Try another filter."}
+            </li>
+          )}
           {ranked.map(({ p, x, last }) => {
             const [label, tone] = permitLabel[p.status];
             return (
