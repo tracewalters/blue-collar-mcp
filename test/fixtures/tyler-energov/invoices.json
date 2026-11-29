@@ -1,0 +1,18 @@
+{
+ "TotalFound": 1,
+ "Result": [
+  {
+   "InvoiceId": "00000000-0000-4000-8000-000000000005",
+   "InvoiceNumber": "INV-00000042",
+   "InvoiceTotal": 7167.7,
+   "TotalDue": 7167.7,
+   "StatusName": "Invoiced, Past Due",
+   "InvoiceDueDate": "2026-06-20T13:17:10",
+   "EntityNumber": "UTL-00101-2026",
+   "FullAddress": "100 E SAMPLE ST  SCOTTSDALE, AZ 85250"
+  }
+ ],
+ "Success": true,
+ "ErrorMessage": "",
+ "StatusCode": 200
+}

@@ -1,0 +1,39 @@
+{
+ "Result": [
+  {
+   "ModuleId": 1,
+   "EntityId": "00000000-0000-4000-8000-000000000011",
+   "CheckListItem": "General Comments",
+   "Passed": false,
+   "Comments": "",
+   "PassedString": "N/A"
+  },
+  {
+   "ModuleId": 1,
+   "EntityId": "00000000-0000-4000-8000-000000000011",
+   "CheckListItem": "Hydrant Flow Test",
+   "Passed": false,
+   "Comments": "",
+   "PassedString": "N/A"
+  },
+  {
+   "ModuleId": 1,
+   "EntityId": "00000000-0000-4000-8000-000000000011",
+   "CheckListItem": "Registered Contractor",
+   "Passed": false,
+   "Comments": "",
+   "PassedString": "N/A"
+  },
+  {
+   "ModuleId": 1,
+   "EntityId": "00000000-0000-4000-8000-000000000011",
+   "CheckListItem": "SWPP Lin Place",
+   "Passed": false,
+   "Comments": "",
+   "PassedString": "N/A"
+  }
+ ],
+ "Success": true,
+ "ErrorMessage": "",
+ "StatusCode": 200
+}
