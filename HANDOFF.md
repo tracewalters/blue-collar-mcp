@@ -8,7 +8,7 @@ Read `AGENTS.md`, `VISION.md`, `docs/ARCHITECTURE.md`, `docs/PORTAL_NOTES.md` fi
 ## State (as of 2026-11-26)
 - Repo: https://github.com/tracewalters/blue-collar-mcp. `main` has everything through PR #15 once merged. 37 tests pass (`npm run typecheck && npm test`).
 - **Works end to end:** onboarding in Claude (`get_setup`, `run_setup` form via MCP elicitation, `save_setup`) -> `open_dashboard` one-time link -> website connect checklist (log in to each city) -> Claude reads permits and inspections -> dashboard shows the same data.
-- **Real portal:** only **Shape PHX (City of Phoenix)** via `src/adapters/shape-phx.ts` (headless Chromium with `playwright-core`, signed in as the user). Tested with Trace's real account: 13 permits, 46 inspections. Demo city (`demo` / `demo`) also works. Other cities in `data/jurisdictions.json` are `tbd` placeholders ("coming soon"); only Scottsdale (Tyler EnerGov) and Avondale (Accela) have a known platform.
+- **Real portals:** **Shape PHX (City of Phoenix)** via `src/adapters/shape-phx.ts` (headless Chromium with `playwright-core`, signed in as the user). Tested with Trace's real account: 13 permits, 46 inspections. Demo city (`demo` / `demo`) also works. **Scottsdale (Tyler EnerGov SPUR)** via `src/adapters/tyler-energov.ts` (browser sign-in, then the portal JSON API), reads only, live-verified 2026-11-28. Other cities in `data/jurisdictions.json` are placeholders ("coming soon").
 - **Not built:** booking inspections (`proposeInspection` and `commit` in the Shape PHX adapter throw "not enabled"); hosted mode is read-only.
 
 ## Code map

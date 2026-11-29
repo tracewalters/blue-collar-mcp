@@ -1,0 +1,17 @@
+{
+ "Result": {
+  "InspectionId": "00000000-0000-4000-8000-000000000011",
+  "InspectionNumber": "FE-PCM-900006-2026",
+  "TypeName": "FE - Pre-Construction Meeting",
+  "StatusName": "Approved",
+  "ScheduledDate": "2026-06-04T13:00:00Z",
+  "ActualDate": "2026-06-04T20:52:12Z",
+  "AssignedInspectorName": "Pat Inspector",
+  "LinkNumber": "UTL-00102-2026",
+  "LinkId": "00000000-0000-4000-8000-000000000002",
+  "Comment": "MET WITH CONTRACTOR ON SITE. TRAFFIC CONTROL PLAN NEEDED BEFORE TRENCHING."
+ },
+ "Success": true,
+ "ErrorMessage": "",
+ "StatusCode": 200
+}

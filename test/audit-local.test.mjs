@@ -21,8 +21,8 @@ test('built CLI smoke: help, login, connections, city filters, detail, proposal,
   assert.ok(demo > 0);
   assert.match(ok(cli(env, [])), /schedule/);
   assert.match(ok(cli(env, ['login'], demo + '\nwrong\nwrong\ndemo\ndemo\n')), /Connected/);
-  const phoenix = cities.findIndex(city => city.id === 'scottsdale-az') + 1;
-  assert.match(ok(cli(env, ['login'], phoenix + '\nfixture\nfixture\n')), /not built yet/);
+  const planned = cities.findIndex(city => city.id === 'avondale-az') + 1;
+  assert.match(ok(cli(env, ['login'], planned + '\nfixture\nfixture\n')), /not built yet/);
   assert.equal(JSON.parse(ok(cli(env, ['connections', '--json']))).length, 1);
   assert.equal(JSON.parse(ok(cli(env, ['permits', '--city', 'demo-city', '--json']))).length, 7);
   const permit = JSON.parse(ok(cli(env, ['permit', 'demo-city', 'BLD-2026-0142', '--json'])));
@@ -109,7 +109,7 @@ test('schema generation matches tracked schemas', () => {
 });
 
 test('canary can run in an empty test environment', () => {
-  assert.match(execFileSync(process.execPath, ['src/canary.ts'], { encoding: 'utf8', env: fresh() }), /^skip phoenix-az: no canary creds\n$/);
+  assert.match(execFileSync(process.execPath, ['src/canary.ts'], { encoding: 'utf8', env: fresh() }), /^skip phoenix-az: no canary creds\nskip scottsdale-az: no canary creds\n$/);
 });
 
 test('service rejects expired tokens and missing permits, and logout works in a fresh home', async () => {
@@ -132,8 +132,9 @@ test('service rejects expired tokens and missing permits, and logout works in a 
 });
 
 test('planned adapters reject requests and never contact the portal', async () => {
+  await import('../src/adapters/index.ts');
   const {getAdapter} = await import('../src/adapter.ts');
-  const city = (await import('../src/jurisdictions.ts')).getJurisdiction('scottsdale-az');
+  const city = (await import('../src/jurisdictions.ts')).getJurisdiction('avondale-az');
   await assert.rejects(() => getAdapter(city.platform).listPermits(city, {}), /planned but not built/);
 });
 test('canary reports missing credentials, success, and failure with a fixture adapter', () => {

@@ -5,7 +5,7 @@ export type PermitStatus =
   | "issued" | "inspection_phase" | "finaled" | "expired" | "denied" | "cancelled";
 export interface Permit {
   id: string; jurisdiction: string; type: string; address: string; description?: string;
-  status: PermitStatus; appliedAt?: string; expiresAt?: string; feesDue: number; actions?: string[];
+  status: PermitStatus; appliedAt?: string; expiresAt?: string; feesDue: number; actions?: string[]; alerts?: string[];
 }
 export type InspStatus = "needed" | "scheduled" | "completed" | "passed" | "failed" | "cancelled";
 export interface Inspection {

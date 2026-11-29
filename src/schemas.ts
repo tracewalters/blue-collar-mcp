@@ -17,6 +17,8 @@ export const Permit = z.object({
   feesDue: z.number().default(0),
   /** Things the portal currently lets the user do on this permit, e.g. "Request Inspection". */
   actions: z.array(z.string()).optional(),
+  /** What the portal flags on this permit: holds, unpaid or past-due fees, failed inspections. */
+  alerts: z.array(z.string()).optional(),
 });
 export type Permit = z.infer<typeof Permit>;
 

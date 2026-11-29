@@ -50,6 +50,7 @@ function Body({ me, city, id }: { me: Me; city: string; id: string }) {
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <StatusChip label={label} tone={tone} />
             {x.why && x.tone && <Note tone={x.tone}>{x.why}</Note>}
+            {p.alerts?.map((a) => <Note key={a} tone="warn">{a}</Note>)}
           </div>
           {p.description && <p className="mt-4 max-w-2xl text-ink-2">{p.description}</p>}
         </section>

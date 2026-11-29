@@ -1,0 +1,63 @@
+{
+ "TotalFound": 5,
+ "Result": [
+  {
+   "ModuleId": 1,
+   "EntityId": "00000000-0000-4000-8000-000000000002",
+   "EntityNumber": "UTL-00102-2026",
+   "InspectionType": "FE - Final Walk Through",
+   "WorkflowActionId": "00000000-0000-4000-8000-000000000013",
+   "CanRequestInspection": false,
+   "Issued": true,
+   "ActiveHolds": false,
+   "UnPaidFees": false
+  },
+  {
+   "ModuleId": 1,
+   "EntityId": "00000000-0000-4000-8000-000000000002",
+   "EntityNumber": "UTL-00102-2026",
+   "InspectionType": "FE - Concrete Inspection",
+   "WorkflowActionId": "00000000-0000-4000-8000-000000000014",
+   "CanRequestInspection": false,
+   "Issued": true,
+   "ActiveHolds": false,
+   "UnPaidFees": false
+  },
+  {
+   "ModuleId": 1,
+   "EntityId": "00000000-0000-4000-8000-000000000002",
+   "EntityNumber": "UTL-00102-2026",
+   "InspectionType": "FE - Landscape Inspection",
+   "WorkflowActionId": "00000000-0000-4000-8000-000000000015",
+   "CanRequestInspection": false,
+   "Issued": true,
+   "ActiveHolds": false,
+   "UnPaidFees": false
+  },
+  {
+   "ModuleId": 1,
+   "EntityId": "00000000-0000-4000-8000-000000000002",
+   "EntityNumber": "UTL-00102-2026",
+   "InspectionType": "FE - Electrical Clearance",
+   "WorkflowActionId": "00000000-0000-4000-8000-000000000016",
+   "CanRequestInspection": false,
+   "Issued": true,
+   "ActiveHolds": false,
+   "UnPaidFees": false
+  },
+  {
+   "ModuleId": 1,
+   "EntityId": "00000000-0000-4000-8000-000000000002",
+   "EntityNumber": "UTL-00102-2026",
+   "InspectionType": "FE - Paving Inspection",
+   "WorkflowActionId": "00000000-0000-4000-8000-000000000017",
+   "CanRequestInspection": false,
+   "Issued": true,
+   "ActiveHolds": false,
+   "UnPaidFees": false
+  }
+ ],
+ "Success": true,
+ "ErrorMessage": "",
+ "StatusCode": 200
+}

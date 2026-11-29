@@ -1,0 +1,14 @@
+{
+ "Result": [
+  {
+   "EntityId": "00000000-0000-4000-8000-000000000003",
+   "Name": "Expired Permit Hold",
+   "HoldType": "Stop Action & Alert",
+   "Active": true,
+   "HoldStatus": "Active"
+  }
+ ],
+ "Success": true,
+ "ErrorMessage": "",
+ "StatusCode": 200
+}

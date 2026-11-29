@@ -48,6 +48,12 @@
       "items": {
         "type": "string"
       }
+    },
+    "alerts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     }
   },
   "required": [

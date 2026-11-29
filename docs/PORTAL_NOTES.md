@@ -147,7 +147,63 @@ Source: the portal map in Stanley's SOP (`Knowledge/sops/shapephx-cli.md`) and `
 **Ours, built on top of the portal**
 - [x] **Jobs**: permits grouped by site address, rename and merge (2026-11-26)
 
-## Scottsdale (found 2026-11-28, not built yet)
-- New permits since Jan 6, 2026 go through **SPUR**: Tyler EnerGov self service at `https://cityofscottsdaleaz-energovweb.tylerhost.net/apps/selfservice`. Users register an account there; guide linked from https://www.scottsdaleaz.gov/planning-development/scottsdale-spur.
-- Older projects stay on the legacy eServices (`https://eservices.scottsdaleaz.gov/bldgresources/BuildingPermit`); online inspection scheduling there needs the keycode printed on the permit receipt. Inspection Services: 480-312-5750.
-- Next: probe EnerGov's own JSON endpoints first (playbook step 2), then browser automation only if needed. Needs a real SPUR login to test.
+## tyler-energov (City of Scottsdale "SPUR", Tyler EnerGov self service)
+- 2026-11-28: adapter built (`src/adapters/tyler-energov.ts`), reads only, live-verified with Trace's account through the real server: 4 permits, 7 closed inspections plus 5 still to request, the past-due invoice ($7,167.70) as fees due, 3 inspections with inspector comments.
+- Portal: `https://cityofscottsdaleaz-energovweb.tylerhost.net/apps/selfservice` (AngularJS SPA, tenant `scottsdaleazprod`). New permits since 2026-01-06 live here. Older projects stay on legacy eServices (`https://eservices.scottsdaleaz.gov/bldgresources/BuildingPermit`, needs the keycode from the permit receipt; Inspection Services 480-312-5750). Legacy is **out of scope**: a user with old permits sees only their SPUR ones.
+- Login (headless Chromium, ~50 s): open `#/home`, wait 2.5 s (the first click races the SPA), click text `Login or Register`, modal button `Continue` (45 s timeout), Tyler Identity (Okta, `identity.tylerportico.com`): `input[name=identifier]`, `Next`, pick the password authenticator `[data-se="okta_password"]`, `input[type=password]`, submit, back on the portal. No MFA on this account; a code/app prompt returns `needs_2fa`. The whole sign-in is retried once unless the login itself was refused.
+- After sign-in the SPA calls `/apps/selfservice/api/...` with headers `authorization` (Bearer, Okta JWT, **1 hour**), `tenantid`, `tenantname`, `tyler-tenanturl`, `tyler-tenant-culture`. We capture them from the first outgoing `/api/` request and then use plain `fetch`. A refused token comes back as **500 "An error has occurred."** (not 401), so 401/403/500 trigger one re-login; an expired JWT (`exp`) re-logs before the call. Sign-ins are serialized in-process (one live session per account).
+- Endpoints (all `{Result, Success, ...}`):
+  - Permits: `POST /api/energov/mypermits/search/` with `FilterIndex: 5` (All) and `StartDate`/`EndDate` **null**: that returns every permit (a date range filters by date). Fields: `PermitNumber`, `PermitType`, `WorkClassName`, `StatusName`, `MainAddress`, dates, `HasUnpaidFees`, `HasFailedInspections`, `HasActiveHolds`, `Status*Flag`, `PermitStatusReasonCodes` (1 not approved, 2 on hold, 3 unpaid fees, 4 failed inspection, 5 failed submittal, 6 resubmit file), `Reason` text.
+  - Unpaid invoices: `POST /api/energov/invoice/invoicesElastic` `{StatusOption: 2, FilterOption: 1, ...}` -> `InvoiceNumber`, `TotalDue`, `StatusName` ("Invoiced, Past Due"), `InvoiceDueDate`, `EntityNumber` (the permit). Fees not yet invoiced: `POST /api/energov/entity/fees/search/summary` -> `TotalUnpaidFee` (only for permits flagged `HasUnpaidFees` without an invoice).
+  - Holds: `POST /api/energov/entity/holds//search` (double slash is real) `{ModuleId: 1, EntityId: <PermitId guid>}` -> `Name`, `Active`.
+  - All my inspections: `POST /api/energov/dashboard/my/existinginspections/` with `FilterIndex: 3` (0 requested, 1 scheduled, 2 closed, 3 all). `InspectionStatus` is the group (Closed), `StatusName` the result (Approved, Partial Pass, Canceled).
+  - Still to request: `POST /api/energov/inspections/myremaininginspections/` (workflow inspections with no number; we list them as `needed` with id `<permit>/<type>`).
+  - One permit: `POST /api/energov/entity/inspections/search/search` `{EntityId, IsExistingInspection: true|false}`; here the result sits in `InspectionStatus` and `EntityNumber` is empty.
+  - Inspector comments: `GET /api/energov/inspections/getById/<InspectionId>` -> `Comment`, `AssignedInspectorName`; plus `POST /api/energov/entity/checklist/search` `{ModuleId, EntityId: <InspectionId>}` -> per-item `Comments`.
+- Mapping: "Partial Pass" counts as failed (the permit then carries "Inspection Not Passed"). "Plan Approval Expired" -> expired. Holds, reasons and past-due invoices go in the new `Permit.alerts` (shown on the dashboard permit page).
+- Security: the login lives only in the Company vault (sealed with the session). The token sits in memory and the vault, never in logs, errors or fixtures. Fixtures in `test/fixtures/tyler-energov/` are recorded responses with fake numbers, addresses, names and guids.
+- Tests: `test/fake-energov.mjs` serves the fixtures and replaces the browser sign-in (`energov.signIn`, `energov.base`); `test/audit-scottsdale.test.mjs` drives the real server through MCP and `/api/*`, including a revoked token. Live check, by hand: `node --env-file=<user file> --env-file=<password file> scripts/live-scottsdale.mjs` (one real sign-in).
+- Gotchas: each sign-in may end the user's own browser session on the portal, so keep live runs rare. The canary needs Chromium on the runner (same as Shape PHX). Booking is "not enabled yet" (`bookingVerified: false`); the SPA's request/cancel/reschedule live under `/api/energov/inspections/` (`schedule`, `cancel`, `reschedule`) and are never called.
+
+### tyler-energov parity (Scottsdale) — updated 2026-11-28
+Source: live recording of the SPA's API calls (dashboard, My Work, permit and inspection pages) and its `app/energov` bundle. Built = what `src/adapters/tyler-energov.ts` does today.
+
+**Sign in** (Tyler Identity / Okta)
+- [x] Sign in (email, password authenticator)
+- [x] Reuse the token, sign in again when expired or refused
+
+**Permits list** (`#/myWork?tab=MyPermits`)
+- [x] Permit number, address, type, work class, status
+- [x] Status reasons (on hold, unpaid fees, inspection not passed)
+- [x] Applied and expiry dates
+- [ ] Action buttons per permit (only "Pay Fees" is derived)
+- [ ] Plans, projects, licenses, requests (Trace has none)
+
+**Permit record** (`#/permit/<guid>`)
+- [x] Holds (names)
+- [x] Fees due (unpaid invoices, uninvoiced fees)
+- [ ] Description, parcel, workflow steps (`permits/permitdetail`, `workflow/summary/activities`)
+- [ ] Reviews and review comments (`ereviews/project`)
+- [ ] Attachments and download
+- [ ] Contacts, sub-records, conditions
+
+**Inspections** (`#/myWork?tab=MyExistingInspections`, `#/inspectionDetail/inspection/<guid>`)
+- [x] Needed (remaining workflow inspections)
+- [x] Scheduled / requested (mapped, none on the test account)
+- [x] History with results
+- [x] Inspector comments (comment and checklist comments)
+- [ ] Request (two-phase, dry run first)
+- [ ] Cancel
+- [ ] Reschedule
+
+**Money** (`#/myInvoices`)
+- [x] Balance (as fees due per permit)
+- [x] Invoices (unpaid, past due as an alert)
+- [ ] Receipts
+- [ ] Pay (not planned to automate)
+
+**New work**
+- [ ] New application, upload (not planned)
+
+**Legacy eServices** (`eservices.scottsdaleaz.gov`, permits before 2026-01-06)
+- [ ] Not supported
