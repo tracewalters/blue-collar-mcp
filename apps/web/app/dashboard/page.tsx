@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { AskClaude, DashShell, Freshness, Loading, Note, Pill, Problem, SignedOut, StatusChip, limeBtn, useBoard } from "@/components/Dash";
+import { AskClaude, DashShell, darkBtn, Freshness, Loading, Note, Pill, Problem, SignedOut, StatusChip, limeBtn, useBoard } from "@/components/Dash";
 import { api, CLOSED, daysFrom, fmtDay, inspLabel, isRecent, lastActivity, money, permitHref, permitLabel, problem, type Inspection, type Me, type Permit } from "@/lib/dash";
 
-const views = [["recent", "Recent"], ["action", "Needs you"], ["open", "Open"], ["older", "Older"], ["hidden", "Hidden"], ["all", "All"]] as const;
+const views = [["recent", "Current"], ["action", "Needs you"], ["open", "Open"], ["hidden", "Archived"], ["all", "All"]] as const;
 
 export default function Dashboard() {
   return (
@@ -31,6 +31,7 @@ function Board({ me }: { me: Me }) {
   const [view, setView] = useState<(typeof views)[number][0]>("recent");
   const [hid, setHid] = useState<Set<string> | null>(null);
   const [err, setErr] = useState("");
+  const [showOlder, setShowOlder] = useState(false);
 
   if (board.signedOut) return <SignedOut />;
   if (!board.res) return <Loading slow />;
@@ -59,8 +60,12 @@ function Board({ me }: { me: Me }) {
   const ranked = (view === "hidden" ? everything.filter((p) => hiddenSet.has(key(p))) : list)
     .map((p) => ({ p, x: problem(p, inspections), last: lastActivity(p, inspections) }))
     .filter(({ p }) => city === "all" || p.jurisdiction === city)
-    .filter(({ p, x, last }) => view === "all" || view === "hidden" || (view === "recent" ? isRecent(last) || p.feesDue > 0 : view === "older" ? !(isRecent(last) || p.feesDue > 0) : view === "action" ? x.rank < 9 : !CLOSED.includes(p.status)))
+    .filter(({ p, x, last }) => view === "all" || view === "hidden" || (view === "recent" ? true : view === "action" ? x.rank < 9 : !CLOSED.includes(p.status)))
     .sort((a, b) => b.last.localeCompare(a.last) || a.x.rank - b.x.rank);
+
+  const current = (r: (typeof ranked)[number]) => isRecent(r.last) || r.p.feesDue > 0;
+  const older = view === "recent" ? ranked.filter((r) => !current(r)) : [];
+  const shown = view === "recent" ? ranked.filter(current).concat(showOlder ? older : []) : ranked;
 
   const tiles: [string, string, boolean][] = [
     ["Open permits", String(open.length), false],
@@ -87,7 +92,7 @@ function Board({ me }: { me: Me }) {
 
       <section aria-labelledby="permits" className="min-w-0">
         <h2 id="permits" className="text-2xl font-semibold tracking-tight">Permits <span className="text-ink-3">{list.length}</span></h2>
-        <p className="mt-1 text-ink-2">Most recent first. Quiet for 3 months, and nothing owed, goes under Older.</p>
+        <p className="mt-1 text-ink-2">Most recent first. Quiet for 3 months, with nothing owed, folds into “older”. Archive any permit you are done with.</p>
         <div className="no-scrollbar -mx-1 mt-5 flex gap-1 overflow-x-auto px-1">
           {views.filter(([v]) => v !== "hidden" || hiddenCount > 0).map(([v, l]) => <Pill key={v} active={view === v} onClick={() => setView(v)}>{l}{v === "hidden" ? ` ${hiddenCount}` : ""}</Pill>)}
         </div>
@@ -97,14 +102,10 @@ function Board({ me }: { me: Me }) {
         </div>
         {err && <div className="mt-3" role="alert"><Note tone="bad">{err}</Note></div>}
         <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel">
-          {ranked.length === 0 && (
-            <li className="p-6 text-ink-2">
-              {view === "recent" && list.some((p) => city === "all" || p.jurisdiction === city)
-                ? <>Nothing recent here. <button type="button" onClick={() => setView("older")} className="underline">Show older permits</button></>
-                : "Nothing here. Try another filter."}
-            </li>
+          {shown.length === 0 && (
+            <li className="p-6 text-ink-2">{view === "recent" && older.length ? "Nothing current here." : "Nothing here. Try another filter."}</li>
           )}
-          {ranked.map(({ p, x, last }) => {
+          {shown.map(({ p, x, last }) => {
             const [label, tone] = permitLabel[p.status];
             return (
               <li key={key(p)} className="flex items-stretch">
@@ -120,22 +121,23 @@ function Board({ me }: { me: Me }) {
                     {last && <span className="text-sm text-ink-3">{fmtDay(last).replace(/, \d{4}$/, "")}</span>}
                   </div>
                 </Link>
-                <button type="button" onClick={() => toggle(p, view !== "hidden")} className="shrink-0 px-5 text-[15px] text-ink-3 hover:bg-panel-2 hover:text-ink" aria-label={`${view === "hidden" ? "Unhide" : "Hide"} ${p.id}`}>{view === "hidden" ? "Unhide" : "Hide"}</button>
+                <button type="button" onClick={() => toggle(p, view !== "hidden")} className="shrink-0 px-5 text-[15px] text-ink-3 hover:bg-panel-2 hover:text-ink" aria-label={`${view === "hidden" ? "Restore" : "Archive"} ${p.id}`}>{view === "hidden" ? "Restore" : "Archive"}</button>
               </li>
             );
           })}
         </ul>
+        {older.length > 0 && <button type="button" onClick={() => setShowOlder(!showOlder)} className={`${darkBtn} mt-3`}>{showOlder ? "Hide older permits" : `Show ${older.length} older permit${older.length === 1 ? "" : "s"}`}</button>}
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <Timeline inspections={inspections} permits={list} failed={board.inspFailed} loading={board.inspLoading} />
+        <Timeline cityLabel={cityName} inspections={inspections} permits={list} failed={board.inspFailed} loading={board.inspLoading} />
         <AskClaude prompts={["Which permits need me this week?", "What does the city want fixed on my electrical permit?", "What fees do I owe the city?"]} />
       </div>
     </div>
   );
 }
 
-function Timeline({ inspections, permits, failed, loading }: { inspections: Inspection[]; permits: Permit[]; failed: boolean; loading: boolean }) {
+function Timeline({ inspections, permits, failed, loading, cityLabel }: { inspections: Inspection[]; permits: Permit[]; failed: boolean; loading: boolean; cityLabel: (id: string) => string }) {
   const dated = (i: Inspection) => (i.scheduledFor ? daysFrom(i.scheduledFor) : null);
   const upcoming = inspections
     .filter((i) => (i.status === "needed" || i.status === "scheduled") && (dated(i) ?? 0) >= 0)
@@ -143,33 +145,35 @@ function Timeline({ inspections, permits, failed, loading }: { inspections: Insp
   const recent = inspections
     .filter((i) => !upcoming.includes(i) && i.scheduledFor)
     .sort((a, b) => b.scheduledFor!.localeCompare(a.scheduledFor!))
-    .slice(0, 5);
+    .slice(0, 8);
   const find = (i: Inspection) => permits.find((p) => p.id === i.permitId && (!i.jurisdiction || p.jurisdiction === i.jurisdiction));
 
   const Row = ({ i }: { i: Inspection }) => {
     const p = find(i);
     const [label, tone] = inspLabel[i.status];
-    const body = (
-      <div className="grid grid-cols-[72px_minmax(0,1fr)] gap-4 p-5 hover:bg-panel-2">
-        <p className="text-sm text-ink-3">{i.scheduledFor ? fmtDay(i.scheduledFor).replace(/, \d{4}$/, "") : "No date"}</p>
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-semibold">{i.type}</p>
-            <StatusChip label={label} tone={tone} />
+    return (
+      <li>
+        <details className="group">
+          <summary className="grid cursor-pointer list-none grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 px-5 py-4 hover:bg-panel-2 [&::-webkit-details-marker]:hidden">
+            <span className="text-sm text-ink-3">{i.scheduledFor ? fmtDay(i.scheduledFor).replace(/, \d{4}$/, "") : "No date"}</span>
+            <span className="min-w-0 truncate font-semibold">{i.type}</span>
+            <span className="flex items-center gap-2"><StatusChip label={label} tone={tone} /><span aria-hidden className="text-ink-3 group-open:rotate-180">▾</span></span>
+          </summary>
+          <div className="px-5 pb-5 text-[15px] text-ink-2">
+            {p && <p>{cityLabel(p.jurisdiction)} · {p.address || "No site address"}</p>}
+            <p className="mt-1"><span className="font-mono text-sm">{i.permitId}</span>{i.notes ? <> · “{i.notes}”</> : null}</p>
+            {p && <Link href={permitHref(p)} className="mt-2 inline-block underline">Open permit</Link>}
           </div>
-          <p className="mt-1 text-[15px] text-ink-2">{p ? `${p.address} · ` : ""}<span className="font-mono text-sm">{i.permitId}</span></p>
-          {i.notes && <p className="mt-1 text-[15px] text-ink-2">“{i.notes}”</p>}
-        </div>
-      </div>
+        </details>
+      </li>
     );
-    return <li>{p ? <Link href={permitHref(p)}>{body}</Link> : body}</li>;
   };
 
-  const block = (title: string, rows: Inspection[], empty: string) => (
+  const block = (title: string, rows: Inspection[], empty: string, cap = 100) => (
     <div>
-      <h3 className="text-xs font-medium uppercase tracking-wide text-ink-3">{title}</h3>
+      <h3 className="text-xs font-medium uppercase tracking-wide text-ink-3">{title} <span>{rows.length}</span></h3>
       <ul className="mt-2 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel">
-        {rows.length ? rows.map((i) => <Row key={`${i.jurisdiction}|${i.id}`} i={i} />) : <li className="p-5 text-ink-2">{empty}</li>}
+        {rows.length ? rows.slice(0, cap).map((i) => <Row key={`${i.jurisdiction}|${i.id}`} i={i} />) : <li className="p-5 text-ink-2">{empty}</li>}
       </ul>
     </div>
   );
@@ -181,7 +185,7 @@ function Timeline({ inspections, permits, failed, loading }: { inspections: Insp
       {loading ? <p className="mt-5 rounded-2xl border border-line bg-panel p-5 text-ink-2" role="status">Reading inspections from the city portal. The first time takes about a minute.</p> : (
       <div className="mt-5 space-y-6">
         {block("Coming up", upcoming, "Nothing booked yet.")}
-        {block("Recent", recent, "No past inspections.")}
+        {block("Recent", recent, "No past inspections.", 8)}
       </div>
       )}
     </section>

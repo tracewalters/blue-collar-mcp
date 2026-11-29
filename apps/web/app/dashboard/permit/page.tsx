@@ -66,25 +66,10 @@ function Body({ me, city, id }: { me: Me; city: string; id: string }) {
 
       <section aria-labelledby="pi" className="min-w-0">
         <h2 id="pi" className="text-2xl font-semibold tracking-tight">Inspections <span className="text-ink-3">{inspections.length}</span></h2>
-        <p className="mt-1 text-ink-2">Newest first. Open a result to read what the inspector wrote.</p>
+        <p className="mt-1 text-ink-2">Newest first. Tap one to see the city result and what the inspector wrote.</p>
         <ul className="mt-5 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel">
           {sorted.length === 0 && <li className="p-5 text-ink-2">No inspections on this permit yet.</li>}
-          {sorted.map((i) => {
-            const [l, t] = inspLabel[i.status];
-            return (
-              <li key={i.id} className="p-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-lg font-semibold">{i.type}</p>
-                    <p className="mt-0.5 text-[15px] text-ink-2">{i.scheduledFor ? fmtDay(i.scheduledFor) : "No date yet"}</p>
-                    {i.notes && i.notes.toLowerCase() !== l.toLowerCase() && <p className="mt-1 text-[15px] text-ink-2">City result: {i.notes}</p>}
-                  </div>
-                  <StatusChip label={l} tone={t} />
-                </div>
-                {(i.status === "passed" || i.status === "failed") && <Comments city={p.jurisdiction} permitId={p.id} inspectionId={i.id} />}
-              </li>
-            );
-          })}
+          {sorted.map((i) => <InspRow key={i.id} i={i} city={p.jurisdiction} permitId={p.id} />)}
         </ul>
       </section>
 
@@ -118,5 +103,28 @@ function Comments({ city, permitId, inspectionId }: { city: string; permitId: st
       <p className="text-xs font-medium uppercase tracking-wide text-ink-3">Inspector comments</p>
       <p className="mt-2 whitespace-pre-line text-[15px] text-ink-2">{res.data.comments ?? "The inspector left no comments."}</p>
     </div>
+  );
+}
+
+function InspRow({ i, city, permitId }: { i: Inspection; city: string; permitId: string }) {
+  const [open, setOpen] = useState(false);
+  const [l, t] = inspLabel[i.status];
+  const note = i.notes && i.notes.toLowerCase() !== l.toLowerCase() ? i.notes : "";
+  const more = !!note || i.status === "passed" || i.status === "failed";
+  return (
+    <li>
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} disabled={!more}
+        className="grid w-full grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-3 px-5 py-4 text-left enabled:hover:bg-panel-2">
+        <span className="text-sm text-ink-3">{i.scheduledFor ? fmtDay(i.scheduledFor).replace(/, \d{4}$/, "") : "No date"}</span>
+        <span className="min-w-0 truncate font-semibold">{i.type}</span>
+        <span className="flex items-center gap-2"><StatusChip label={l} tone={t} />{more && <span aria-hidden className="text-ink-3">{open ? "▴" : "▾"}</span>}</span>
+      </button>
+      {open && (
+        <div className="px-5 pb-5">
+          {note && <p className="text-[15px] text-ink-2">City result: {note}</p>}
+          {(i.status === "passed" || i.status === "failed") && <Comments city={city} permitId={permitId} inspectionId={i.id} />}
+        </div>
+      )}
+    </li>
   );
 }
