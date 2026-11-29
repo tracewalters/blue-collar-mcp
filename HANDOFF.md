@@ -47,6 +47,9 @@ Key design rules: one adapter per portal platform, API first, writes two-phase (
 ## GitHub access
 `gh` is logged in on the VPS as `tracewalters` (shared home folder, so every thread has it). Token expires; if pushes fail, ask Trace to renew via the secure form. Local branch naming: work on a branch, open a PR to `main`, end PR bodies with `Built with [Cloudroom](https://cloudroom.dev)`. Stacked PRs got messy: prefer one PR into `main`.
 
+## Current priority (2026-11-29)
+The **web app and website** (look, flow, polish; follow `TASTE.md`). MCP testing, harness compatibility and extra city adapters come after. Accela PRs #36, #37, #40 are unmerged on purpose.
+
 ## Decisions and plan
 Read `GLOSSARY.md`, `docs/SPEC.md` (36 user stories, one test seam: the running server), `docs/adr/0001-0003`, and the 18 tickets in `.scratch/permits-parity/issues/`. Build order: booking dry run (04) then booking commit (05) first, then inspector comments (01), refresh rule (02), the rest. Security and data findings and their status: `docs/SECURITY-REVIEW.md`.
 
