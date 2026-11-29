@@ -52,8 +52,8 @@
   "id": "mesa-az",
   "name": "Mesa",
   "state": "AZ",
-  "platform": "tbd",
-  "baseUrl": "https://TODO.invalid"
+  "platform": "accela",
+  "baseUrl": "https://aca-prod.accela.com/MESA"
  },
  {
   "id": "chandler-az",

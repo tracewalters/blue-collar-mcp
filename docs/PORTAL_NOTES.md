@@ -151,3 +151,50 @@ Source: the portal map in Stanley's SOP (`Knowledge/sops/shapephx-cli.md`) and `
 - New permits since Jan 6, 2026 go through **SPUR**: Tyler EnerGov self service at `https://cityofscottsdaleaz-energovweb.tylerhost.net/apps/selfservice`. Users register an account there; guide linked from https://www.scottsdaleaz.gov/planning-development/scottsdale-spur.
 - Older projects stay on the legacy eServices (`https://eservices.scottsdaleaz.gov/bldgresources/BuildingPermit`); online inspection scheduling there needs the keycode printed on the permit receipt. Inspection Services: 480-312-5750.
 - Next: probe EnerGov's own JSON endpoints first (playbook step 2), then browser automation only if needed. Needs a real SPUR login to test.
+
+## accela (Mesa, Accela Citizen Access)
+- 2026-11-28: Mesa's portal ("Mesa E-Permit Online Portal", help at mesaaz.gov/business/dimes-help) is **Accela Citizen Access**, agency `MESA`: `https://aca-prod.accela.com/MESA`. mesaaz.gov answers bots with Akamai "Access Denied"; the ACA host does not.
+- One `accela` adapter (`src/adapters/accela.ts`) for every ACA city: the jurisdiction's `baseUrl` is the agency root. Plain HTTP with a cookie jar, no browser.
+- **Login** (from the CommunityView Angular bundle; tried only with a made-up user): GET `Login.aspx` for cookies, then `POST api/PublicUser/SignIn` JSON `{"Name","Pwd","IsRemember":0}`. Reply `{"type":"success"|"redirect"|"error","message","forcePasswordChange",...}`; a wrong login gives `"Invalid Username or Password."`. Mesa: `api/Settings/GetRecaptchaInfo` says no CAPTCHA on login (only on registration), `GetLoginSettings` `Enable:false` (no security questions). No SSO or MFA. Logged out, pages show a `Login` link and no `Logout`.
+- **Public search** (logged out): `GET Cap/GlobalSearchResults.aspx?QueryText=<text>`. An exact record number 302s to `Cap/CapDetail.aspx?Module=Permits&TabName=Permits&capID1=..&capID2=..&capID3=..&agencyCode=MESA`. Fuzzy text gives a `gdvPermitList` grid (Date, Record Number, Record Type, Status, Short Notes, Related Records), newest first; row links and the pager ("Next >") are `__doPostBack`.
+- **Postbacks need `Referer` and `Origin`**, or ACA answers Error.aspx "Potential cross-site request forgery attacks". Send every hidden field (`ACA_CS_FIELD`, `__VIEWSTATE`...) plus `__EVENTTARGET`.
+- **Record page** (public on Mesa): number `lblPermitNumber`, type `lblPermitType`, status `lblRecordStatus`, Work Location, Project Description, Permit Expiration Date, and Conditions (`lblGeneralConditionsInfo`: name, description, `Applied | Lock | 02/19/2026`). We call a condition a hold when it is Applied and its severity is Lock/Hold or its name says hold; Notice conditions are not holds.
+- **Review comments**: page method `POST CapDetail.aspx/GetProcessingData` JSON `{"agencyCode":"MESA","moduleName":"Permits"}` returns `{"d":"<html>"}`: each step (Application Submittal, Building Review, Planning Review...) with "Marked as <status> on <date> by <who>" and "Comment:". Public. The server remembers the record from the page just opened, so call it right after the record page with the same cookies. "Updated by DUA event" comments are system noise.
+- **Fees**: page method `DisplayFeeNoPaid` `{"pageNum":"1","moduleName":"Permits"}`, public: rows plus "Total outstanding fees: $343.20". Statuses seen: In Review, Issued, Fees Due, Incomplete, Assigned, Closed, Withdrawn. Payment is on `payments.mesaaz.gov`.
+- **Inspections are hidden logged out** (two issued pool permits showed "You have not added any inspections"). The grids (`gvListUpcoming`, `gvListCompleted`) fill via postback `ctl00$PlaceHolderMain$InspectionList$btnRefreshGridView`. The row parser is a guess at ACA's usual layout until a signed-in page is seen. Inspector comments (each inspection's detail popup) are not mapped yet.
+- **My Records** (signed in): `Cap/MyRecordsCap.aspx`, read with the same grid reader by column header. **Not seen live**; `test/fixtures/accela/my-records.html` is modeled on ACA's standard grid. Replace it with a scrubbed real page after the first login.
+- Mesa numbers: building `PMT26-19016`, temp `26TMP-054567`, also `ENVB`, `COD`, `TTCM`, `LICA`, `COS`. Not every number exists.
+- **Gotcha: hard rate limit.** About 8 quick requests from one IP got HTTP 429 for about 4 minutes. The client sends one request at a time with a 2 s gap (`BCMCP_ACCELA_GAP_MS`) and backs off on 429. A permit costs 3 requests (page, processing, fees); finaled, cancelled and expired ones only use the list row.
+- No official API: Accela's Construct API (`apis.accela.com`) needs a registered app and the agency to turn it on.
+- Booking is not built (`bookingVerified: false`). Adapter `maturity` stays `planned` (Mesa shows as coming soon) until a live login works; then flip to `ready`.
+
+### accela parity (Mesa) — updated 2026-11-28
+Source: logged-out recon of aca-prod.accela.com/MESA. Built = what `src/adapters/accela.ts` does today. Nothing below is verified signed in.
+
+**Sign in** (`api/PublicUser/SignIn`)
+- [ ] Sign in (built, not verified)
+- [ ] Reuse the saved session, sign in again when stale (built, not verified)
+
+**Permits list** (`Cap/MyRecordsCap.aspx`)
+- [ ] Permit number, address, type, status (built from public grid markup)
+- [ ] Action buttons per permit
+- [ ] Applied and expiry dates
+
+**Permit record** (`Cap/CapDetail.aspx`)
+- [ ] Fields and holds (conditions) (built, verified logged out)
+- [ ] Reviews and review comments (Processing Status) (built, verified logged out)
+- [ ] Fees due (built, verified logged out)
+- [ ] Files and download
+- [ ] Related records
+
+**Inspections** (record page Inspections section)
+- [ ] Upcoming
+- [ ] Completed with result
+- [ ] Inspector comments
+- [ ] Request (`Cap/CapHome.aspx?IsToShowInspection=yes&module=Permits`)
+- [ ] Cancel
+- [ ] Reschedule
+
+**Money**
+- [ ] Balance (fees due per permit is built)
+- [ ] Pay (on payments.mesaaz.gov, not planned)

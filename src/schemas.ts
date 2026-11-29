@@ -17,6 +17,10 @@ export const Permit = z.object({
   feesDue: z.number().default(0),
   /** Things the portal currently lets the user do on this permit, e.g. "Request Inspection". */
   actions: z.array(z.string()).optional(),
+  /** Conditions or holds the city put on the permit that block progress, in the portal's words. */
+  holds: z.array(z.string()).optional(),
+  /** Review steps (plan review, zoning, fire...) with the latest status and the reviewer's newest comment. */
+  reviews: z.array(z.object({ step: z.string(), status: z.string(), date: z.string().optional(), comment: z.string().optional() })).optional(),
 });
 export type Permit = z.infer<typeof Permit>;
 
