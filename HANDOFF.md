@@ -47,6 +47,12 @@ Key design rules: one adapter per portal platform, API first, writes two-phase (
 ## GitHub access
 `gh` is logged in on the VPS as `tracewalters` (shared home folder, so every thread has it). Token expires; if pushes fail, ask Trace to renew via the secure form. Local branch naming: work on a branch, open a PR to `main`, end PR bodies with `Built with [Cloudroom](https://cloudroom.dev)`. Stacked PRs got messy: prefer one PR into `main`.
 
+## Where we are (2026-11-29, end of session)
+- Live on `main`: website sign up/sign in (email + Google), `/mcp` OAuth URL, Settings, hide/Archive permits, city labels, compact inspections, Privacy/Terms, Scottsdale (Tyler EnerGov) adapter verified live. Phoenix verified earlier.
+- **Open PRs, unmerged on purpose:** #36 Queen Creek, #37 Avondale, #40 Mesa (all Accela; each adds its own `src/adapters/accela.ts`, so they conflict; pick one as the shared base later). Trace's shared login failed once on each (no retries, no lockout risk): he must try his login in a browser first to tell whether it is the account or our sign-in code.
+- **Next: dashboard redesign.** Trace finds it messy (see `VISION.md` "Dashboard direction"): onboarding that lists all permits with nicknames and show/archive, customizable view, recent activity on top. Process: a cheap agent makes 3-4 static PNG layout options, Trace picks one, then build. Test onboarding with a second throwaway account, never reset his real account.
+- Usage rules for agents are in `AGENTS.md` (one agent at a time, cost first, cheap design iteration).
+
 ## Current priority (2026-11-29)
 The **web app and website** (look, flow, polish; follow `TASTE.md`). MCP testing, harness compatibility and extra city adapters come after. Accela PRs #36, #37, #40 are unmerged on purpose.
 

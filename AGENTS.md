@@ -22,3 +22,10 @@ I (the agent) cannot see his Claude or Codex plan limit (`room-cli usage` only s
 - Say what a job will cost before starting it: how many agents, which model, roughly how long. Big jobs (several agents, full-site recon, long builds) need his OK first.
 - Use medium reasoning and the cheapest model that works. Give each child a narrow task and a clear stop point ("stop and report when you need a login").
 - Check in after each child finishes before starting the next. If Trace says "stop" or mentions usage or limits, stop every child at once with `room-cli thread stop` and do nothing else.
+
+## Cheap design iteration
+When exploring how something should look or flow, use static images, not working builds.
+- Ask a cheap agent (Sonnet, low or medium effort) for 3 or 4 options as PNG screenshots of single static HTML files (one file each, fake data, no framework, no server, no clicking). One viewport per image.
+- No build, no Next.js, no tests, no deploy until Trace picks one. One revision round per option at most.
+- Show him the images, keep the notes to one line per option, then build only the winner.
+- Always keep replies short and plain, as at the top of this file.
