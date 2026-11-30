@@ -50,5 +50,12 @@ test('hide: a hidden permit leaves the lists, jobs and Claude; it can come back;
 
     assert.equal((await post(ckA, '/api/hide', { city: 'demo-city', id: target, hidden: false })).status, 200);
     assert.ok(ids(await get(ckA, '/api/permits')).includes(target), 'unhide brings it back');
+
+    assert.equal((await post(ckA, '/api/nickname', { city: 'demo-city', id: target, name: '  Miller   kitchen ' })).status, 200);
+    assert.equal((await get(ckA, '/api/permits')).nicknames[`demo-city|${target}`], 'Miller kitchen', 'nickname saved, tidied');
+    assert.deepEqual((await get(ckB, '/api/permits')).nicknames, {}, 'other company has none');
+    assert.equal((await post(ckA, '/api/nickname', { city: 'demo-city', id: 'NOPE-1', name: 'x' })).status, 400);
+    assert.equal((await post(ckA, '/api/nickname', { city: 'demo-city', id: target, name: '' })).status, 200);
+    assert.deepEqual((await get(ckA, '/api/permits')).nicknames, {}, 'blank clears it');
   } finally { proc.kill(); await stop; }
 });
