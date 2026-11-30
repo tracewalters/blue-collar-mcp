@@ -1,8 +1,8 @@
-import { HarnessRotator } from "@/components/HarnessRotator";
+import { Hero } from "@/components/Hero";
 import Link from "next/link";
 import { Button, Card, IconTile, SectionTitle } from "@/components/ui";
 import { PackageRow } from "@/components/Previews";
-import { packages, rulePacks, trades } from "@/lib/content";
+import { packages, rulePacks } from "@/lib/content";
 
 const steps = [
   ["Add it to your AI", "The owner adds it once. Each person signs in."],
@@ -13,29 +13,7 @@ const steps = [
 export default function Home() {
   return (
     <>
-      <section className="relative -mx-5 overflow-hidden px-5 pb-16 pt-24 text-center sm:-mx-8 sm:pt-32">
-        <div className="blueprint absolute inset-0 -z-10" aria-hidden />
-        <div className="glow absolute inset-x-0 top-10 -z-10 h-96" aria-hidden />
-        <p className="mx-auto w-fit rounded-full border border-line bg-panel px-3 py-1 text-sm text-ink-2">
-          <span className="mr-2 rounded-md bg-lime px-1.5 py-0.5 text-xs font-semibold text-lime-ink">New</span>
-          Permits is live. More packages coming later.
-        </p>
-        <h1 className="display mx-auto mt-8 max-w-5xl text-5xl sm:text-7xl lg:text-[88px]">
-          Every permit, <span className="text-lime">one place</span>, right in <HarnessRotator />
-        </h1>
-        <p className="mx-auto mt-6 max-w-xl text-lg text-ink-2">
-          Connect your city permit portals once. Ask your AI what needs you. See it all on a private dashboard.
-        </p>
-        <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <Button href="/signup" kind="white">Add Blue Collar to your AI</Button>
-          <Button href="/how-it-works" kind="dark">How does setup work?</Button>
-        </div>
-        <ul className="no-scrollbar mx-auto mt-14 flex max-w-4xl gap-2 overflow-x-auto sm:flex-wrap sm:justify-center">
-          {trades.map((t, i) => (
-            <li key={t} className={`shrink-0 rounded-full px-4 py-2 text-[15px] ${i === 0 ? "bg-white/10 text-ink" : "text-ink-3"}`}>{t}</li>
-          ))}
-        </ul>
-      </section>
+      <Hero />
 
       <section aria-labelledby="steps" className="grid gap-4 md:grid-cols-3">
         <h2 id="steps" className="sr-only">Three steps</h2>
