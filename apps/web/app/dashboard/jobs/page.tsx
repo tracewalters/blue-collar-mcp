@@ -2,33 +2,37 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { AskClaude, DashShell, Freshness, Loading, Note, Problem, SignedOut, darkBtn, dot, limeBtn, useApi, useBoard } from "@/components/Dash";
-import { api, isRecent, lastActivity, fmtDay, permitHref, permitLabel, problem, type Inspection, type Job, type Jobs as JobList, type Permit } from "@/lib/dash";
+import { AskClaude, DashShell, Head, Loading, Note, Problem, SignedOut, darkBtn, dot, limeBtn, useApi, useBoard } from "@/components/Dash";
+import { api, isRecent, lastActivity, fmtDay, permitHref, permitLabel, problem, type Inspection, type Job, type Jobs as JobList, type Me, type Permit } from "@/lib/dash";
 
 // Jobs: a company's permits grouped by site address. Rename and merge are saved for the whole company.
 
 export default function JobsPage() {
   return (
-    <DashShell title="Jobs">
-      {(me) => (me.connections.length ? <Board /> : (
-        <div className="mt-10 rounded-2xl border border-line bg-panel p-8 text-center">
+    <DashShell>
+      {(me) => (me.connections.length ? <Board me={me} /> : (
+        <>
+        <Head me={me} title="Jobs" />
+        <div className="mt-10 tile p-8 text-center">
           <h2 className="text-2xl font-semibold tracking-tight">No jobs yet</h2>
           <p className="mx-auto mt-2 max-w-md text-ink-2">Connect a city first. Your permits then show up here, grouped by job site.</p>
           <Link href="/dashboard/connect" className={`${limeBtn} mt-6`}>Connect a city</Link>
         </div>
+        </>
       ))}
     </DashShell>
   );
 }
 
-function Board() {
+function Board({ me }: { me: Me }) {
   const board = useBoard();
   if (board.signedOut) return <SignedOut />;
-  if (!board.res) return <Loading slow />;
-  if (!board.res.ok) return <Problem message={board.res.message} retry={board.fresh.onRefresh} />;
+  const head = <Head me={me} title="Jobs" sub="Your permits grouped by job site." fresh={board.fresh} />;
+  if (!board.res) return <>{head}<Loading slow /></>;
+  if (!board.res.ok) return <>{head}<Problem message={board.res.message} retry={board.fresh.onRefresh} /></>;
   return (
-    <div className="mt-8 space-y-14">
-      <Freshness {...board.fresh} />
+    <div className="space-y-6">
+      {head}
       <JobList permits={board.permits} inspections={board.inspections} />
       <AskClaude prompts={["How is the job on Oak St going?", "Which job needs me first?", "What inspections are left on 48 Pine Ave?"]} />
     </div>
@@ -59,12 +63,11 @@ function JobList({ permits, inspections }: { permits: Permit[]; inspections: Ins
 
   return (
     <section aria-labelledby="jobs" className="min-w-0">
-      <h2 id="jobs" className="text-2xl font-semibold tracking-tight">Jobs <span className="text-ink-3">{jobs.length}</span></h2>
-      <p className="mt-1 text-ink-2">Your permits grouped by job site. Most recent first. Tap a permit for the full story.</p>
-      <ul className="mt-5 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel">
+      <h2 id="jobs" className="sr-only">Jobs {jobs.length}</h2>
+      <ul className="tile flex flex-col gap-1 !p-2 sm:!p-3">
         {ranked.length === 0 && <li className="p-6 text-ink-2">{jobs.length ? "Nothing recent. Older jobs are below." : "No jobs yet. Permits with a site address show up here."}</li>}
         {ranked.map(({ j, w, last }) => (
-          <li key={j.id} className="p-5">
+          <li key={j.id} className="rounded-[20px] p-4 hover:bg-[var(--hov)] sm:p-5">
             <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
               <div className="min-w-0">
                 <p className="text-lg font-semibold">{j.name}</p>
@@ -75,8 +78,8 @@ function JobList({ permits, inspections }: { permits: Permit[]; inspections: Ins
                     const [label, tone] = permitLabel[p.status];
                     return (
                       <li key={`${p.jurisdiction}|${p.id}`} className="min-w-0">
-                        <Link href={permitHref(p)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-panel-2 px-3 text-sm hover:bg-white/10">
-                          <span className={`h-2 w-2 shrink-0 rounded-full ${dot[tone]}`} aria-hidden />
+                        <Link href={permitHref(p)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-panel-2 px-3 text-sm hover:text-ink">
+                          <span className={dot[tone]} aria-hidden />
                           {p.type} <span className="font-mono text-ink-3">{p.id}</span><span className="sr-only">, {label}</span>
                         </Link>
                       </li>
@@ -105,9 +108,9 @@ function JobEdit({ job, others, error, save }: { job: Job; others: Job[]; error:
   const [into, setInto] = useState(others[0]?.id ?? "");
   const [busy, setBusy] = useState(false);
   const go = (path: string, body: object) => async (e: FormEvent) => { e.preventDefault(); setBusy(true); await save(path, body); setBusy(false); };
-  const field = "min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-panel-2 px-3 text-[15px] text-ink";
+  const field = "min-h-11 min-w-0 flex-1 rounded-xl bg-panel px-3 text-[15px] text-ink";
   return (
-    <div className="mt-4 grid gap-3 rounded-xl border border-line p-4 sm:grid-cols-2">
+    <div className="mt-4 grid gap-3 rounded-2xl bg-panel-2 p-4 sm:grid-cols-2">
       <form onSubmit={go("/jobs/rename", { job: job.id, name })} className="min-w-0">
         <label htmlFor={`n-${job.id}`} className="text-xs font-medium uppercase tracking-wide text-ink-3">Job name</label>
         <div className="mt-1 flex gap-2">

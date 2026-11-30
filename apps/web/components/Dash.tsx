@@ -1,53 +1,105 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ago, api, pendingCities, type Fresh, type Inspections, type Me, type Permits, type Result, type Tone } from "@/lib/dash";
-import { Chip } from "@/components/ui";
 
-// Dashboard building blocks. Follows /TASTE.md: status = small dot + words.
+// Dashboard building blocks. Follows /TASTE.md "Dashboard (Scarlet-inspired)". Styles: app/dashboard/dashboard.css.
 
-export const dot: Record<Tone, string> = { ok: "bg-ok", warn: "bg-warn", bad: "bg-bad", idle: "bg-white/35" };
-const ring: Record<Tone, string> = { ok: "border-line", warn: "border-warn/40", bad: "border-bad/50", idle: "border-line" };
+const PATHS = {
+  grid: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /></>,
+  doc: <><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M16 13H8M16 17H8M10 9H8" /></>,
+  case: <><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></>,
+  spark: <><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /><path d="M19 17v4M17 19h4" /></>,
+  bot: <><rect x="3" y="8" width="18" height="12" rx="3" /><path d="M12 8V4M9 13v2M15 13v2" /></>,
+  sliders: <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />,
+  chevL: <path d="m15 18-6-6 6-6" />,
+  chevR: <path d="m9 18 6-6-6-6" />,
+  clock: <><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></>,
+  refresh: <path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5" />,
+  moon: <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
+  pulse: <path d="M22 12h-4l-3 9L9 3l-3 9H2" />,
+  alert: <><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /><path d="M12 9v4M12 17h.01" /></>,
+  cal: <><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></>,
+  glass: <path d="M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2" />,
+  check: <path d="M20 6 9 17l-5-5" />,
+  x: <path d="M18 6 6 18M6 6l12 12" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  drag: <><circle cx="9" cy="6" r="1" /><circle cx="15" cy="6" r="1" /><circle cx="9" cy="12" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="9" cy="18" r="1" /><circle cx="15" cy="18" r="1" /></>,
+  pencil: <path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />,
+  archive: <><rect x="2" y="3" width="20" height="5" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4" /></>,
+  restore: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></>,
+  lock: <><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>,
+  search: <><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></>,
+  dollar: <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />,
+  chat: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
+  pin: <><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></>,
+};
+export type IconName = keyof typeof PATHS;
 
-export function StatusChip({ label, tone }: { label: string; tone: Tone }) {
+/** 16px line icon, 1.5px-looking stroke, round caps (TASTE: tile headers and nav). */
+export function Icon({ name, size = 16, className = "" }: { name: IconName; size?: number; className?: string }) {
   return (
-    <span className={`inline-flex w-fit shrink-0 items-center gap-2 rounded-full border bg-panel-2 px-3 py-1 text-sm font-medium text-ink ${ring[tone]}`}>
-      <span className={`h-2 w-2 rounded-full ${dot[tone]}`} aria-hidden />{label}
-    </span>
+    <svg className={`ico ${className}`} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {PATHS[name]}
+    </svg>
   );
+}
+
+export const dot: Record<Tone, string> = { ok: "dot ok", warn: "dot warn", bad: "dot bad", idle: "dot idle" };
+
+/** Status = dot + word in a tinted pill. When the tone changes (a city result lands), it crossfades and pulses once. */
+export function StatusChip({ label, tone }: { label: string; tone: Tone }) {
+  const prev = useRef(tone);
+  const [pulse, setPulse] = useState(false);
+  useEffect(() => {
+    if (prev.current === tone) return;
+    prev.current = tone;
+    setPulse(true);
+    const t = setTimeout(() => setPulse(false), 600);
+    return () => clearTimeout(t);
+  }, [tone]);
+  return <span className={`pill ${tone} ${pulse ? "pulse" : ""}`}><span className="d" aria-hidden />{label}</span>;
 }
 
 export function Note({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
     <p className="flex items-start gap-2 text-[15px] text-ink-2">
-      <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${dot[tone]}`} aria-hidden />{children}
+      <span className={`mt-2 ${dot[tone]}`} aria-hidden />{children}
     </p>
   );
 }
 
 export function Pill({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
+  return <button type="button" onClick={onClick} aria-pressed={active} className={`chip ${active ? "on" : ""}`}>{children}</button>;
+}
+
+export const darkBtn = "btn btn-sec";
+export const limeBtn = "btn btn-pri";
+
+/** A tile: borderless card, radius 24. Optional header with a 28px icon circle. */
+export function Tile({ icon, title, extra, more, className = "", children }: { icon?: IconName; title?: ReactNode; extra?: ReactNode; more?: ReactNode; className?: string; children?: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={active}
-      className={`min-h-11 shrink-0 rounded-full px-4 text-[15px] ${active ? "bg-white/10 text-ink" : "text-ink-3 hover:text-ink-2"}`}>
+    <section className={`tile ${className}`}>
+      {title && <h2 className="th">{icon && <span className="ic"><Icon name={icon} /></span>}{title}{extra}{more && <span className="ml-auto">{more}</span>}</h2>}
       {children}
-    </button>
+    </section>
   );
 }
 
-export const darkBtn = "inline-flex min-h-11 items-center justify-center rounded-xl bg-panel-2 px-4 text-[15px] font-semibold text-ink hover:bg-white/10 disabled:opacity-50";
-export const limeBtn = "inline-flex min-h-11 items-center justify-center rounded-xl bg-lime px-5 text-[15px] font-semibold text-lime-ink hover:brightness-95 disabled:opacity-50";
+export function More({ href, children }: { href: string; children: ReactNode }) {
+  return <Link href={href} className="more">{children}<Icon name="chevR" size={14} /></Link>;
+}
 
 export function SignedOut() {
   return (
-    <section className="relative mx-auto max-w-2xl py-24 text-center sm:py-32">
-      <div className="blueprint absolute inset-0 -z-10" aria-hidden />
-      <h1 className="display text-5xl sm:text-7xl">Sign in to see your <span className="text-lime">permits</span></h1>
-      <p className="mx-auto mt-6 max-w-md text-lg text-ink-2">Your dashboard is private to your company.</p>
+    <section className="tile mx-auto mt-16 max-w-xl p-10 text-center">
+      <h1 className="title">Sign in to see your permits</h1>
+      <p className="mx-auto mt-4 max-w-md text-ink-2">Your dashboard is private to your company.</p>
       <div className="mt-8 flex justify-center gap-3">
         <Link href="/signin" className={limeBtn}>Sign in</Link>
-        <Link href="/signup" className={darkBtn}>Start free</Link>
+        <Link href="/signup" className="btn btn-dark">Start free</Link>
       </div>
     </section>
   );
@@ -55,7 +107,7 @@ export function SignedOut() {
 
 export function Problem({ message, retry }: { message: string; retry?: () => void }) {
   return (
-    <div className="my-16 rounded-2xl border border-line bg-panel p-6 text-center">
+    <div className="tile my-10 text-center">
       <p className="text-lg">{message}</p>
       {retry && <button type="button" onClick={retry} className={`${darkBtn} mt-5`}>Try again</button>}
     </div>
@@ -64,7 +116,7 @@ export function Problem({ message, retry }: { message: string; retry?: () => voi
 
 export function Loading({ slow }: { slow?: boolean }) {
   return (
-    <div className="py-24 text-center" role="status">
+    <div className="tile py-16 text-center" role="status">
       <p className="text-ink-2">Loading your permits…</p>
       {slow && <p className="mx-auto mt-2 max-w-sm text-[15px] text-ink-3">The first read from a city portal can take about a minute. After that it's quick.</p>}
     </div>
@@ -101,71 +153,90 @@ export function useFresh<T extends Fresh>(path: string) {
   return { res, busy, refresh: () => load(true) };
 }
 
-/** "Updated 4 min ago" plus the refresh button. A dark button: the page's one lime button is elsewhere. */
-export function Freshness({ at, busy, error, onRefresh }: { at: string | null; busy: boolean; error?: string; onRefresh: () => void }) {
+export type FreshRow = { at: string | null; busy: boolean; error?: string; onRefresh: () => void };
+
+const freshText = (f: FreshRow) => (f.busy ? "Checking the city portal…" : f.at ? `Checked with the city ${ago(f.at)}` : "Not checked with the city yet");
+
+/** Light/dark toggle. Sets <html data-theme>, shared with the marketing site; saved as bc.theme. */
+export function ThemeToggle() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => setDark(document.documentElement.getAttribute("data-theme") === "dark"), []);
+  const flip = () => {
+    const next = dark ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("bc.theme", next); } catch {}
+    setDark(!dark);
+  };
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <p className="flex flex-wrap items-center gap-2 text-[15px] text-ink-2" role="status" aria-live="polite">
-        {busy ? <><Spinner />Checking the city portal…</> : at ? <>Checked with the city {ago(at)}</> : <>Not checked with the city yet</>}
-        {!busy && error && <span className="flex items-center gap-2 text-ink-3"><span className="h-2 w-2 rounded-full bg-warn" aria-hidden />Last check failed</span>}
-      </p>
-      <button type="button" onClick={onRefresh} disabled={busy} className={darkBtn}>{busy ? "Refreshing…" : "Refresh"}</button>
-    </div>
+    <button type="button" onClick={flip} className="btn btn-sec btn-round" aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} title={dark ? "Light mode" : "Dark mode"}>
+      <Icon name={dark ? "sun" : "moon"} />
+    </button>
   );
 }
 
-export const Spinner = () => <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-white/20 border-t-white" aria-hidden />;
+/**
+ * Page header for every dashboard page: eyebrow (name · company), one display title, a one-line subtitle,
+ * and on the right the freshness note, Refresh, any page actions and the theme toggle. On phones the logo leads.
+ */
+export function Head({ me, title, sub, fresh, actions }: { me?: Me; title: ReactNode; sub?: ReactNode; fresh?: FreshRow; actions?: ReactNode }) {
+  const pending = me ? pendingCities(me).length : 0;
+  return (
+    <>
+      <header className="hd">
+        <Link href="/" className="m-logo"><span className="mark" aria-hidden>/</span>Blue Collar</Link>
+        <div className="hd-t">
+          {me && <p className="eb">{me.userName ? `${me.userName} · ` : ""}{me.company}{fresh && <span className="eb-fr"> · {fresh.busy ? "checking…" : fresh.at ? `checked ${ago(fresh.at)}` : "not checked yet"}</span>}</p>}
+          <h1 className="title">{title}</h1>
+          {sub && <p className="sub">{sub}</p>}
+        </div>
+        <div className="hd-a">
+          {fresh && (
+            <>
+              <p className="fr" role="status" aria-live="polite">
+                <Icon name="clock" />{freshText(fresh)}
+                {!fresh.busy && fresh.error && <span className="flex items-center gap-2"><span className="dot warn" aria-hidden />Last check failed</span>}
+              </p>
+              <button type="button" onClick={fresh.onRefresh} disabled={fresh.busy} className="btn btn-sec" aria-label="Refresh from the city">
+                <Icon name="refresh" className={fresh.busy ? "spin" : ""} /><span className="bl">{fresh.busy ? "Refreshing…" : "Refresh"}</span>
+              </button>
+            </>
+          )}
+          {actions}
+          <ThemeToggle />
+        </div>
+      </header>
+      {pending > 0 && <NeedsLogin n={pending} />}
+    </>
+  );
+}
+
+export const Spinner = () => <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-[var(--line)] border-t-[var(--ink)]" aria-hidden />;
 
 /**
- * Page frame for every dashboard page: loads /api/me, handles signed-out and server-down,
- * draws the header, the tab row (Permits, Jobs, Cities) and the "city needs a login" banner.
- * Pages put their content in the same order: freshness row, summary, lists, Ask Claude.
+ * Page frame for every dashboard page: loads /api/me and handles signed-out and server-down.
+ * With `title`, it draws a plain header too; pages with a freshness row draw their own <Head>.
  */
-export function DashShell({ children, title }: { title?: ReactNode; children: (me: Me, reloadMe: () => void) => ReactNode }) {
+export function DashShell({ children, title, sub }: { title?: ReactNode; sub?: ReactNode; children: (me: Me, reloadMe: () => void) => ReactNode }) {
   const { res, reload } = useApi<Me>("/me");
-  const [out, setOut] = useState(false);
-  const path = usePathname();
-  if (out || (res && !res.ok && res.signedOut)) return <SignedOut />;
-  if (!res) return <Loading />;
-  if (!res.ok) return <Problem message={res.message} retry={reload} />;
-  const signOut = async () => { await api("/signout", {}); setOut(true); };
-  const pending = pendingCities(res.data).length;
-  const tabs: [string, string, boolean][] = [
-    ["/dashboard", "Permits", path === "/dashboard" || path.startsWith("/dashboard/permit")],
-    ["/dashboard/jobs", "Jobs", path.startsWith("/dashboard/jobs")],
-    ["/dashboard/connect", "Cities", path.startsWith("/dashboard/connect")],
-  ];
+  if (res && !res.ok && res.signedOut) return <SignedOut />;
+  if (!res) return <><Head title={title ?? " "} /><Skeleton /></>;
+  if (!res.ok) return <><Head title={title ?? "Dashboard"} /><Problem message={res.message} retry={reload} /></>;
+  return <>{title && <Head me={res.data} title={title} sub={sub} />}{children(res.data, reload)}</>;
+}
+
+export function Skeleton() {
   return (
-    <div className="pt-8 sm:pt-12">
-      <header className="min-w-0">
-        <p className="text-sm uppercase tracking-wide text-ink-3">{res.data.userName ? `${res.data.userName} · ` : ""}{res.data.company}</p>
-        <h1 className="display mt-2 break-words text-4xl sm:text-6xl">{title ?? "Permits"}</h1>
-      </header>
-      <nav aria-label="Dashboard" className="mt-6 flex items-center justify-between gap-2 border-b border-line">
-        <ul className="no-scrollbar flex min-w-0 gap-5 overflow-x-auto sm:gap-7">
-          {tabs.map(([href, label, on]) => (
-            <li key={href}>
-              <Link href={href} aria-current={on ? "page" : undefined}
-                className={`-mb-px flex min-h-11 items-center border-b-2 text-[15px] font-medium ${on ? "border-white text-ink" : "border-transparent text-ink-3 hover:text-ink-2"}`}>
-                {label}
-                {label === "Cities" && pending > 0 && <span className="ml-2 h-2 w-2 rounded-full bg-warn" aria-label={`${pending} need a login`} />}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <button type="button" onClick={signOut} className="min-h-11 shrink-0 text-[15px] text-ink-3 hover:text-ink-2">Sign out</button>
-      </nav>
-      {pending > 0 && !path.startsWith("/dashboard/connect") && <NeedsLogin n={pending} />}
-      {children(res.data, reload)}
+    <div className="tgrid" role="status" aria-label="Loading">
+      <div className="skel" /><div className="skel s5" /><div className="skel s4" /><div className="skel s3" />
     </div>
   );
 }
 
 function NeedsLogin({ n }: { n: number }) {
   return (
-    <Link href="/dashboard/connect" className="mt-6 flex min-h-12 items-center justify-between gap-3 rounded-xl border border-warn/40 bg-panel px-4 py-3 hover:bg-panel-2">
-      <span className="flex items-center gap-2 text-[15px]"><span className="h-2 w-2 shrink-0 rounded-full bg-warn" aria-hidden />{n} {n === 1 ? "city still needs" : "cities still need"} a login</span>
-      <span className="shrink-0 text-[15px] font-semibold">Connect →</span>
+    <Link href="/dashboard/connect" className="tile mb-4 flex min-h-12 items-center justify-between gap-3 !py-3">
+      <span className="flex items-center gap-3 text-[15px]"><span className="dot warn" aria-hidden />{n} {n === 1 ? "city still needs" : "cities still need"} a login</span>
+      <span className="flex shrink-0 items-center gap-1 text-[15px] font-semibold">Connect <Icon name="chevR" size={14} /></span>
     </Link>
   );
 }
@@ -182,6 +253,7 @@ export function useBoard() {
     res: permits.res,
     permits: p?.permits ?? [],
     hidden: p?.hidden ?? [],
+    nicknames: p?.nicknames ?? {},
     inspections: i?.inspections ?? [],
     inspLoading: !insp.res,
     inspFailed: insp.res?.ok === false,
@@ -190,18 +262,41 @@ export function useBoard() {
       busy: permits.busy || insp.busy,
       error: p?.refreshError ?? i?.refreshError,
       onRefresh: () => { permits.refresh(); insp.refresh(); },
-    },
+    } satisfies FreshRow,
   };
 }
 
 export function AskClaude({ prompts }: { prompts: string[] }) {
   return (
-    <section aria-labelledby="ask" className="rounded-2xl border border-line bg-panel p-6">
-      <h2 id="ask" className="text-xl font-semibold tracking-tight">Ask Claude</h2>
-      <p className="mt-1 text-ink-2">Claude reads the same permits. Try one of these in chat:</p>
+    <Tile icon="chat" title="Ask Claude">
+      <p className="text-ink-2">Claude reads the same permits. Try one of these in chat:</p>
       <ul className="mt-4 flex flex-wrap gap-2">
-        {prompts.map((p) => <li key={p} className="min-w-0"><Chip>{p}</Chip></li>)}
+        {prompts.map((p) => <li key={p} className="min-w-0"><span className="pill neu !text-[14px] !py-1.5">{p}</span></li>)}
       </ul>
-    </section>
+    </Tile>
   );
+}
+
+/** Counts up from 0 on the first load of a session (motion-f). Whole numbers, 600ms ease-out; skipped for reduced motion. */
+export function useCountUp(n: number) {
+  const [v, setV] = useState(n);
+  useEffect(() => {
+    let seen = true;
+    try { seen = sessionStorage.getItem("bc.counted") === "1"; } catch {}
+    if (seen || n <= 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) { setV(n); return; }
+    let raf = 0;
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / 600);
+      setV(Math.round(n * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(step); else try { sessionStorage.setItem("bc.counted", "1"); } catch {}
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [n]);
+  return v;
+}
+
+export function Toast({ children }: { children: ReactNode }) {
+  return <div className="toast" role="status"><span className="tk"><Icon name="check" size={14} /></span>{children}</div>;
 }

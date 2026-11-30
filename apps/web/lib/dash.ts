@@ -23,7 +23,7 @@ export interface Me { account?: { email: string | null }; company: string; userN
 
 /** Every read says when the city portal was last checked (ADR 0002: refresh on open when older than ~15 min). */
 export interface Fresh { fetchedAt: string | null; ageMinutes: number | null; refreshing: boolean; refreshError?: string }
-export type Permits = Fresh & { permits: Permit[]; hidden?: string[] };
+export type Permits = Fresh & { permits: Permit[]; hidden?: string[]; nicknames?: Record<string, string> };
 export type Inspections = Fresh & { inspections: Inspection[] };
 
 /** "just now", "4 min ago", "2 h ago", "Nov 24". */
@@ -123,3 +123,59 @@ export const isRecent = (date: string) => !!date && daysFrom(date) >= -RECENT_DA
 
 export const permitHref = (p: { jurisdiction: string; id: string }) =>
   `/dashboard/permit?city=${encodeURIComponent(p.jurisdiction)}&id=${encodeURIComponent(p.id)}`;
+
+// ---- Dashboard v2 helpers ----
+
+export const pkey = (p: { jurisdiction: string; id: string }) => `${p.jurisdiction}|${p.id}`;
+
+/** What we call a permit: the company's nickname, else the street part of the address, else the type. */
+export const permitName = (p: Permit, nicks: Record<string, string>) =>
+  nicks[pkey(p)] || p.address.split(",")[0].trim() || p.type || p.id;
+
+/** Stage tabs on the Permits page. */
+export type Stage = "pre" | "active" | "closed";
+export const stageOf = (s: PermitStatus): Stage =>
+  CLOSED.includes(s) ? "closed" : s === "issued" || s === "inspection_phase" ? "active" : "pre";
+
+const weekdays = (d: Date) => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }).replace(",", "");
+/** "today", "tomorrow", "Tue Dec 1". */
+export const whenDay = (s: string) => { const n = daysFrom(s); return n === 0 ? "today" : n === 1 ? "tomorrow" : weekdays(day(s)); };
+/** "today", "yesterday", "3 days ago", "Nov 24". */
+export const agoDay = (s: string) => {
+  const n = -daysFrom(s);
+  return n <= 0 ? "today" : n === 1 ? "yesterday" : n < 7 ? `${n} days ago` : day(s).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+};
+
+/** The next booked inspection on a permit, today or later. */
+export const nextInspection = (p: Permit, all: Inspection[]) =>
+  forPermit(p, all).filter((i) => i.status === "scheduled" && i.scheduledFor && daysFrom(i.scheduledFor) >= 0)
+    .sort((a, b) => a.scheduledFor!.localeCompare(b.scheduledFor!))[0];
+
+/** One short status for a row: the worst problem if any, else a booked inspection, else the city status. */
+export function shortStatus(p: Permit, all: Inspection[]): [string, Tone] {
+  const x = problem(p, all);
+  if (x.rank === 0) return ["Corrections", "bad"];
+  if (x.rank === 1) return ["Failed inspection", "bad"];
+  if (x.rank === 2) return ["Expired", "bad"];
+  if (x.rank === 3) return ["Expires soon", "warn"];
+  if (x.rank === 4) return ["Fees due", "warn"];
+  if (x.rank === 5) return ["Needs booking", "warn"];
+  if (nextInspection(p, all)) return ["Inspection set", "ok"];
+  return permitLabel[p.status];
+}
+
+/** Things that happened, newest first: inspection results and new applications. */
+export interface Activity { key: string; title: string; who: string; date: string; tone: Tone; href: string }
+export function activity(permits: Permit[], all: Inspection[], nicks: Record<string, string>): Activity[] {
+  const out: Activity[] = [];
+  for (const p of permits) {
+    const who = permitName(p, nicks), href = `/dashboard/permits?open=${encodeURIComponent(pkey(p))}`;
+    for (const i of forPermit(p, all)) {
+      if (!i.scheduledFor || daysFrom(i.scheduledFor) > 0) continue;
+      const verb = i.status === "passed" ? "passed" : i.status === "failed" ? "failed" : i.status === "completed" ? "done" : i.status === "cancelled" ? "cancelled" : "";
+      if (verb) out.push({ key: `i|${pkey(p)}|${i.id}`, title: `${i.type} ${verb}`, who, date: i.scheduledFor.slice(0, 10), tone: i.status === "failed" ? "bad" : i.status === "cancelled" ? "idle" : "ok", href });
+    }
+    if (p.appliedAt && daysFrom(p.appliedAt) <= 0) out.push({ key: `p|${pkey(p)}`, title: `${p.type} permit applied`, who, date: p.appliedAt.slice(0, 10), tone: "idle", href });
+  }
+  return out.sort((a, b) => b.date.localeCompare(a.date));
+}
