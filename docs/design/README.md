@@ -1,6 +1,6 @@
 # Dashboard redesign (Trace, 2026-11-30)
 
-Status: **design decisions in progress. Nothing built yet.** Images and HTML in `2026-11-dashboard/` are static mockups (fake data "Ridgeline Builders"). `scarlet-notes.md` = structure notes from the Behance project "Scarlet AI Agent Finance SaaS" (inspiration for layers, spacing, tiles, sidebar, icons, gradients; **our colour scheme stays**: dark black + lime, plus light mode). The third-party Scarlet images are NOT in the repo.
+Status: **BUILT AND LIVE (PR #51, 2026-11-30); style decisions answered: all stars (see TASTE.md).** Notes below are history. Images and HTML in `2026-11-dashboard/` are static mockups (fake data "Ridgeline Builders"). `scarlet-notes.md` = structure notes from the Behance project "Scarlet AI Agent Finance SaaS" (inspiration for layers, spacing, tiles, sidebar, icons, gradients; **our colour scheme stays**: dark black + lime, plus light mode). The third-party Scarlet images are NOT in the repo.
 
 ## What Trace liked
 - **Tiles/widgets**, customizable: a "Customize" mode to add/remove/drag tiles (`tiles-dashboard.png`, `tiles-customize.png`).
@@ -16,7 +16,7 @@ Status: **design decisions in progress. Nothing built yet.** Images and HTML in 
 - Nickname leads, permit number small. Show "Schedule inspection" on the row for inspections needing one.
 - Onboarding: after connecting a city, list ALL permits so the user can nickname, show/archive, and choose tiles.
 
-## Pending: 10 style decisions for TASTE.md (★ = recommendation). Trace has NOT answered yet.
+## Pending: 10 style decisions for TASTE.md (★ = recommendation). Answered: all stars.
 1. Tile edges (dark): A 1px border, B ★ borderless + faint top highlight, C border on hover only
 2. Tile radius: A 16-20, B ★ 24, C 28+
 3. Hero gradient tile: A none, B ★ one per page, soft dark-to-lime-tint, lime numbers, C full lime fill
