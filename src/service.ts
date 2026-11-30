@@ -5,7 +5,7 @@ import { getAdapter, portalDate, type Credentials } from "./adapter.ts";
 import { getJurisdiction, listJurisdictions } from "./jurisdictions.ts";
 import { getProfile } from "./profile.ts";
 import { groupJobs, mergeJobs, renameJob } from "./jobs.ts";
-import { permitKey, readHidden, setHidden } from "./hidden.ts";
+import { permitKey, readHidden, readNicknames, setHidden, setNickname } from "./hidden.ts";
 import { Plan } from "./schemas.ts";
 import { editJson, loadSecret, readDb, readJson, removeConnection, saveConnection, writeDb } from "./store.ts";
 import { home, open, seal } from "./vault.ts";
@@ -139,7 +139,17 @@ export async function listPermits(jurisdictionId?: string, opts: ReadOpts & { in
   const parts = await Promise.all(cities(jurisdictionId).map((id) => cityPermits(id, opts)));
   const all = parts.flatMap((p) => p.data), hidden = readHidden();
   const gone = new Set(hidden);
-  return { permits: opts.includeHidden ? all : all.filter((p) => !gone.has(permitKey(p.jurisdiction, p.id))), hidden, ...freshness(parts) };
+  return { permits: opts.includeHidden ? all : all.filter((p) => !gone.has(permitKey(p.jurisdiction, p.id))), hidden, nicknames: readNicknames(), ...freshness(parts) };
+}
+
+/** Give a permit a nickname for the dashboard (blank clears it). Nothing changes at the city. */
+export async function nicknamePermit(city: string, permitId: string, name: string) {
+  const j = getJurisdiction(city);
+  const found = (await cityPermits(j.id)).data.find((p) => p.id === permitId);
+  if (!found) throw new Error(`Permit ${permitId} not found in ${j.name}`);
+  const clean = name.replace(/\s+/g, " ").trim().slice(0, 60);
+  await setNickname(j.id, found.id, clean);
+  return { ok: true, name: clean };
 }
 
 /** Hide (or show again) a permit the city never archives. Nothing changes at the city. */

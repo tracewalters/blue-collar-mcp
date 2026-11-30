@@ -11,3 +11,12 @@ export const setHidden = (city: string, id: string, hidden: boolean) =>
     const k = permitKey(city, id), rest = s.keys.filter((x) => x !== k);
     s.keys = hidden ? [...rest, k] : rest;
   });
+
+/** Nicknames a Company gives its permits ("Miller kitchen"). Per company, keyed "city|permitId". Empty name clears it. */
+const nickFile = () => join(home(), "nicknames.json");
+export const readNicknames = (): Record<string, string> => readJson<{ names: Record<string, string> }>(nickFile(), { names: {} }).names;
+export const setNickname = (city: string, id: string, name: string) =>
+  editJson<{ names: Record<string, string> }>(nickFile(), { names: {} }, (s) => {
+    const k = permitKey(city, id);
+    if (name) s.names[k] = name; else delete s.names[k];
+  });
