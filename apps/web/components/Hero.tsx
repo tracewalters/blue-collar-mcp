@@ -2,6 +2,7 @@
 // Marketing hero, option 3 "Ask your AI" (docs/design/2026-11-hero-v2, Track 1 "Head to system").
 // Plain canvas + DOM overlays, no dependency. Desktop: pinned scroll scrub across 4 scenes.
 // Phones: scene cards in a horizontal scroll-snap row. Reduced motion: still house, no scrub, no ripple.
+// Always dark: the light CSS sits behind an unused "hero-light" class (see hero.css).
 import { useEffect, useRef, useState } from "react";
 import { Caveat } from "next/font/google";
 import "./hero.css";
@@ -358,7 +359,7 @@ export function Hero() {
   const shown = touched ? draft : BOOK.slice(0, scene === 0 ? typed : 0);
 
   return (
-    <section ref={root} className={`hero ${caveat.variable} relative mb-16 -mx-5 sm:-mx-8`} aria-labelledby="hero-h">
+    <section ref={root} className={`mkt-hero ${caveat.variable} relative mb-16 -mx-5 sm:-mx-8`} aria-labelledby="hero-h">
       <div ref={stage} className="hero-stage relative px-5 sm:px-8">
         <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden />
         <div ref={wrap} className="hero-wrap" aria-hidden={false}>
