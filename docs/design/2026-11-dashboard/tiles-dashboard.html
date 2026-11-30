@@ -1,0 +1,67 @@
+<!doctype html><meta charset=utf-8><style>
+*{box-sizing:border-box;margin:0}body{background:#000;color:#f7f7f8;font:15px/1.4 Inter,'Helvetica Neue',Arial,sans-serif;width:1300px;padding:28px 40px 56px;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:48px 48px}
+:root{--p:#0f1012;--p2:#17191c;--l:rgba(255,255,255,.08);--i2:rgba(255,255,255,.6);--i3:rgba(255,255,255,.35);--lime:#d4ff1f;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}
+h1,h2.d{font-family:'Space Grotesk',Inter,Arial,sans-serif;text-transform:uppercase;letter-spacing:-.04em;line-height:.95;font-weight:700}
+h1{font-size:44px}h1 em{color:var(--lime);font-style:normal}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:26px;flex-wrap:wrap}.top .sp{flex:1}
+.logo{font-weight:700;color:var(--lime);font-size:14px;letter-spacing:.02em}
+.chip{border:1px solid var(--l);border-radius:99px;padding:6px 14px;font-size:14px;color:var(--i2);background:transparent}
+.chip.on{background:rgba(255,255,255,.1);color:#fff}.chip b{color:var(--i3);font-weight:500;margin-left:6px}
+.btn{border-radius:10px;padding:9px 16px;font-weight:600;font-size:14px;background:var(--p2);color:#fff;border:1px solid var(--l)}
+.btn.pri{background:var(--lime);color:#141414;border:0}
+.card{background:var(--p);border:1px solid var(--l);border-radius:16px;padding:18px}
+.sec{font-size:13px;color:var(--i3);text-transform:uppercase;letter-spacing:.08em;margin:30px 0 12px;display:flex;gap:8px;align-items:center}.sec b{color:var(--i2)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}.ok{background:var(--ok)}.warn{background:var(--warn)}.bad{background:var(--bad)}
+.city{font-size:12px;color:var(--i2);border:1px solid var(--l);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.tag{font-size:12px;border-radius:99px;padding:2px 9px;font-weight:600;background:rgba(255,255,255,.08);color:var(--i2)}
+.tag.bad{background:rgba(248,113,113,.15);color:var(--bad)}.tag.warn{background:rgba(251,191,36,.15);color:var(--warn)}.tag.ok{background:rgba(74,222,128,.15);color:var(--ok)}.tag.lime{background:var(--lime);color:#141414}
+.mut{color:var(--i2)}.hint{color:var(--i3);font-size:13px}.num{font-family:ui-monospace,monospace;font-size:12.5px;color:var(--i3)}
+.row{display:flex;align-items:center;gap:10px}.g{display:grid;gap:14px}
+.feed .it{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--l)}.feed .it:last-child{border:0}.feed .it .dot{margin-top:6px}
+.feed .t{font-size:14px}.feed .w{font-size:12.5px;color:var(--i3)}
+.prog{display:flex;gap:4px}.prog i{height:5px;flex:1;border-radius:3px;background:rgba(255,255,255,.1)}.prog i.d{background:var(--ok)}.prog i.c{background:var(--warn)}.prog i.x{background:var(--bad)}
+
+.need{grid-template-columns:repeat(3,1fr)}.need .card{border-left:3px solid var(--bad)}.need .card.w{border-left-color:var(--warn)}
+.need h3{font-size:17px;margin:8px 0 4px}.cols{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+.job{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--p);border:1px solid var(--l);border-radius:14px;margin-bottom:8px}
+.job .n{font-weight:600;flex:1}
+</style>
+<style>
+.tiles{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+.t{background:var(--p);border:1px solid var(--l);border-radius:18px;padding:22px;position:relative}
+.t h4{font-size:12.5px;color:var(--i3);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.s4{grid-column:span 4}.s3{grid-column:span 3}.s6{grid-column:span 6}.s5{grid-column:span 5}.s7{grid-column:span 7}.s2{grid-column:span 2}
+.big{font-family:'Space Grotesk',Inter;font-size:38px;letter-spacing:-.03em;font-weight:700}
+.li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--l);font-size:14px}.li:last-child{border:0;padding-bottom:0}
+.jc{background:var(--p2);border-radius:12px;padding:14px;margin-bottom:10px}.jc:last-child{margin:0}
+.bar{display:flex;align-items:center;gap:10px;font-size:13.5px;margin:9px 0}.bar i{height:8px;border-radius:4px;display:block}.bar span:first-child{width:78px;color:var(--i2)}
+.drag,.rm{position:absolute;top:14px;font-size:13px}.rm{right:14px;width:24px;height:24px;border-radius:50%;background:rgba(248,113,113,.18);color:var(--bad);text-align:center;line-height:24px}.drag{left:14px;color:var(--i3);letter-spacing:1px}
+.edit .t{border-style:dashed;border-color:rgba(255,255,255,.22)}.edit .t h4{margin-top:14px}
+</style>
+<div class="top"><span class="logo">/ BLUE COLLAR MCP</span><span class="sp"></span><span class="chip">All permits</span><span class="btn">⚙ Customize</span></div>
+<h1 style="margin-bottom:6px">Ridgeline <em>Builders</em></h1><div class="mut" style="margin-bottom:26px">3 things need you today.</div><div class="tiles">
+<div class="t s4"><h4><span>Needs you</span><span class="tag bad">3</span></h4>
+<div class="li"><span class="dot bad" style="margin-top:6px"></span><div><b>Rough electrical failed</b><div class="hint">Miller kitchen · Phoenix</div></div></div>
+<div class="li"><span class="dot warn" style="margin-top:6px"></span><div><b>Plan corrections requested</b><div class="hint">Miller kitchen · resubmit by Dec 8</div></div></div>
+<div class="li"><span class="dot warn" style="margin-top:6px"></span><div><b>Fees due $1,240</b><div class="hint">Oak St addition · Scottsdale</div></div></div></div>
+<div class="t s4"><h4><span>Coming up this week</span><span class="tag">2</span></h4>
+<div class="li"><span class="tag lime">TOMORROW</span><div><b>Framing</b> · Pine Ave deck<div class="hint">Mesa · 8–12 window</div></div></div>
+<div class="li"><span class="tag">THU DEC 3</span><div><b>Rough mechanical</b> · Oak St<div class="hint">Scottsdale</div></div></div></div>
+<div class="t s4"><h4><span>Recent activity</span><span class="tag lime">6 new</span></h4>
+<div class="li"><span class="dot bad" style="margin-top:6px"></span><div>Rough electrical <b>failed</b><div class="hint">Miller kitchen · 2h ago</div></div></div>
+<div class="li"><span class="dot ok" style="margin-top:6px"></span><div>Plumbing rough <b>passed</b><div class="hint">Miller kitchen · yesterday</div></div></div>
+<div class="li"><span class="dot ok" style="margin-top:6px"></span><div>Solar permit issued<div class="hint">Camelback solar · 2 days ago</div></div></div></div>
+<div class="t s3"><h4>Money due</h4><div class="big">$1,240</div><div class="mut" style="margin:6px 0 14px">1 fee · Oak St addition</div><span class="btn">Review and pay</span></div>
+<div class="t s6"><h4><span>Jobs</span><span class="hint">4</span></h4>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div class="jc"><div class="row"><b style="flex:1">Miller kitchen remodel</b><span class="dot bad"></span></div><div class="hint" style="margin:3px 0 10px">Phoenix · 3 permits</div><div class="prog"><i class="d"></i><i class="x"></i><i class="c"></i><i></i></div></div>
+<div class="jc"><div class="row"><b style="flex:1">Oak St addition</b><span class="dot warn"></span></div><div class="hint" style="margin:3px 0 10px">Scottsdale · 3 permits</div><div class="prog"><i class="d"></i><i class="d"></i><i class="c"></i><i></i></div></div>
+<div class="jc"><div class="row"><b style="flex:1">Pine Ave deck</b><span class="dot ok"></span></div><div class="hint" style="margin:3px 0 10px">Mesa · 2 permits</div><div class="prog"><i class="d"></i><i class="d"></i><i class="c"></i><i></i></div></div>
+<div class="jc"><div class="row"><b style="flex:1">Camelback solar</b><span class="dot ok"></span></div><div class="hint" style="margin:3px 0 10px">Phoenix · 2 permits</div><div class="prog"><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i></div></div></div></div>
+<div style="grid-column:span 3;display:grid;gap:18px"><div class="t" style="padding:18px"><h4>Cities</h4>
+<div class="bar"><span>Phoenix</span><b>6</b></div><div class="bar"><span>Scottsdale</span><b>3</b></div><div class="bar"><span>Mesa</span><b>2</b></div></div>
+<div class="t" style="padding:18px"><h4>Inspections by status</h4>
+<div class="bar"><span>Passed</span><i style="width:90px;background:var(--ok)"></i><b>9</b></div>
+<div class="bar"><span>Scheduled</span><i style="width:30px;background:var(--warn)"></i><b>3</b></div>
+<div class="bar"><span>Failed</span><i style="width:10px;background:var(--bad)"></i><b>1</b></div></div>
+</div></div>

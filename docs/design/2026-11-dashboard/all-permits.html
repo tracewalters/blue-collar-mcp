@@ -1,0 +1,58 @@
+<!doctype html><meta charset=utf-8><style>
+*{box-sizing:border-box;margin:0}body{background:#000;color:#f7f7f8;font:15px/1.4 Inter,'Helvetica Neue',Arial,sans-serif;width:1300px;padding:28px 40px 56px;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:48px 48px}
+:root{--p:#0f1012;--p2:#17191c;--l:rgba(255,255,255,.08);--i2:rgba(255,255,255,.6);--i3:rgba(255,255,255,.35);--lime:#d4ff1f;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171}
+h1,h2.d{font-family:'Space Grotesk',Inter,Arial,sans-serif;text-transform:uppercase;letter-spacing:-.04em;line-height:.95;font-weight:700}
+h1{font-size:44px}h1 em{color:var(--lime);font-style:normal}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:26px;flex-wrap:wrap}.top .sp{flex:1}
+.logo{font-weight:700;color:var(--lime);font-size:14px;letter-spacing:.02em}
+.chip{border:1px solid var(--l);border-radius:99px;padding:6px 14px;font-size:14px;color:var(--i2);background:transparent}
+.chip.on{background:rgba(255,255,255,.1);color:#fff}.chip b{color:var(--i3);font-weight:500;margin-left:6px}
+.btn{border-radius:10px;padding:9px 16px;font-weight:600;font-size:14px;background:var(--p2);color:#fff;border:1px solid var(--l)}
+.btn.pri{background:var(--lime);color:#141414;border:0}
+.card{background:var(--p);border:1px solid var(--l);border-radius:16px;padding:18px}
+.sec{font-size:13px;color:var(--i3);text-transform:uppercase;letter-spacing:.08em;margin:30px 0 12px;display:flex;gap:8px;align-items:center}.sec b{color:var(--i2)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}.ok{background:var(--ok)}.warn{background:var(--warn)}.bad{background:var(--bad)}
+.city{font-size:12px;color:var(--i2);border:1px solid var(--l);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.tag{font-size:12px;border-radius:99px;padding:2px 9px;font-weight:600;background:rgba(255,255,255,.08);color:var(--i2)}
+.tag.bad{background:rgba(248,113,113,.15);color:var(--bad)}.tag.warn{background:rgba(251,191,36,.15);color:var(--warn)}.tag.ok{background:rgba(74,222,128,.15);color:var(--ok)}.tag.lime{background:var(--lime);color:#141414}
+.mut{color:var(--i2)}.hint{color:var(--i3);font-size:13px}.num{font-family:ui-monospace,monospace;font-size:12.5px;color:var(--i3)}
+.row{display:flex;align-items:center;gap:10px}.g{display:grid;gap:14px}
+.feed .it{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--l)}.feed .it:last-child{border:0}.feed .it .dot{margin-top:6px}
+.feed .t{font-size:14px}.feed .w{font-size:12.5px;color:var(--i3)}
+.prog{display:flex;gap:4px}.prog i{height:5px;flex:1;border-radius:3px;background:rgba(255,255,255,.1)}.prog i.d{background:var(--ok)}.prog i.c{background:var(--warn)}.prog i.x{background:var(--bad)}
+
+.need{grid-template-columns:repeat(3,1fr)}.need .card{border-left:3px solid var(--bad)}.need .card.w{border-left-color:var(--warn)}
+.need h3{font-size:17px;margin:8px 0 4px}.cols{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+.job{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--p);border:1px solid var(--l);border-radius:14px;margin-bottom:8px}
+.job .n{font-weight:600;flex:1}
+</style>
+<style>
+.tb{background:var(--p);border:1px solid var(--l);border-radius:16px;overflow:hidden}
+.pr{display:grid;grid-template-columns:24px 190px 1.2fr 130px 100px 110px 90px;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--l);font-size:14px}
+.pr.h{font-size:12px;color:var(--i3);text-transform:uppercase;letter-spacing:.08em;padding:11px 18px}
+.nick{border-bottom:1px dashed rgba(255,255,255,.3);padding-bottom:1px;display:inline-block}.nick:after{content:" ✎";color:var(--i3);font-size:12px}
+.ex{background:#0b0c0d;border-bottom:1px solid var(--l);padding:6px 18px 18px 54px}
+.ir{display:grid;grid-template-columns:100px 1fr 150px 20px;gap:12px;align-items:center;padding:11px 14px;border-radius:10px;font-size:14px}
+.ir.open{background:var(--p2);border:1px solid var(--l);border-radius:12px 12px 0 0}
+.det{background:var(--p2);border:1px solid var(--l);border-top:0;border-radius:0 0 12px 12px;padding:6px 20px 20px;margin-bottom:6px}
+.q{padding:14px 16px;background:#000;border-left:3px solid var(--bad);border-radius:8px;font-style:italic;font-size:15px;margin:8px 0}
+.go{display:block;width:100%;text-align:center;background:var(--lime);color:#141414;font-weight:700;font-size:18px;padding:18px;border-radius:12px;margin-top:16px}
+.search{border:1px solid var(--l);border-radius:10px;padding:9px 14px;color:var(--i3);width:280px;background:var(--p)}
+</style>
+<div class="top"><span class="logo">/ BLUE COLLAR MCP</span><span class="sp"></span><span class="chip">Dashboard</span><span class="chip on">All permits</span></div>
+<h1 style="margin-bottom:20px">All <em>permits</em></h1>
+<div class="top" style="margin-bottom:18px"><span class="chip on">All cities<b>11</b></span><span class="chip">Phoenix<b>6</b></span><span class="chip">Scottsdale<b>3</b></span><span class="chip">Mesa<b>2</b></span><span class="sp"></span><span class="search">🔍 Search permit # or nickname</span><span class="btn">Filter ▾</span></div>
+<div class="tb"><div class="pr h"><span></span><span>Permit #</span><span>Nickname</span><span>City</span><span>Status</span><span>Next</span><span></span></div>
+<div class="pr"><span class="hint">▸</span><span class="num">E-26-3318</span><span><span class="nick">Oak St electrical</span></span><span><span class="city">Scottsdale</span></span><span><span class="tag warn">Fees due</span></span><span class="hint">—</span><span class="btn" style="padding:5px 10px;text-align:center">Archive</span></div>
+<div class="pr" style="background:rgba(255,255,255,.03)"><span class="hint">▾</span><span class="num">BLD-2026-04418</span><span><span class="nick">Miller kitchen</span></span><span><span class="city">Phoenix</span></span><span><span class="tag bad">Failed insp.</span></span><span class="hint">—</span><span class="btn" style="padding:5px 10px;text-align:center">Archive</span></div>
+<div class="ex"><div class="hint" style="margin:10px 0 6px">INSPECTIONS · 4</div>
+<div class="ir"><span class="num">Nov 12</span><span>Footing</span><span><span class="tag ok">Passed</span></span><span class="hint">▸</span></div>
+<div class="ir"><span class="num">Nov 20</span><span>Plumbing rough</span><span><span class="tag ok">Passed</span></span><span class="hint">▸</span></div>
+<div class="ir open"><span class="num">Nov 27</span><span><b>Rough electrical</b></span><span><span class="tag bad">Failed</span></span><span class="hint">▾</span></div>
+<div class="det"><div class="row" style="margin:12px 0 4px"><span class="hint">City result</span><span class="tag bad">FAILED · Nov 27, 10:40 AM</span></div>
+<div class="hint" style="margin-top:12px">Inspector's comment</div>
+<div class="q">"Box fill exceeded at kitchen island. Add AFCI breaker on circuit 7."<div style="font-style:normal;font-size:13px;color:var(--i3);margin-top:6px">— Insp. R. Delgado</div></div>
+<span class="go">Schedule inspection</span><div style="text-align:center;margin-top:12px"><span style="color:var(--i2);font-size:14px;text-decoration:underline">Add a note for the inspector</span></div></div>
+<div class="ir"><span class="num">Dec 4</span><span>Framing <span class="hint">· Re-inspection needed</span></span><span><span class="tag warn">Not scheduled</span></span><span class="hint">▸</span></div></div>
+<div class="pr"><span class="hint">▸</span><span class="num">BLD26-07731</span><span><span class="nick">Pine Ave deck</span></span><span><span class="city">Mesa</span></span><span><span class="tag lime" style="white-space:nowrap">Tomorrow</span></span><span class="hint">—</span><span class="btn" style="padding:5px 10px;text-align:center">Archive</span></div>
+<div class="pr" style="border:0"><span class="hint">▸</span><span class="num">SOL-2026-00912</span><span><span class="nick">Camelback solar</span></span><span><span class="city">Phoenix</span></span><span><span class="tag ok">Issued</span></span><span class="hint">—</span><span class="btn" style="padding:5px 10px;text-align:center">Archive</span></div></div>
