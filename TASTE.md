@@ -75,7 +75,40 @@ Starting point: the Higgsfield MCP site (higgsfield.ai/mcp). We borrow its *prin
 - No walls of text. If a block passes 3 lines, cut it or make it a list.
 - Don't copy Higgsfield's logo, art, or wording.
 
+## Dashboard (Scarlet-inspired)
+Structure borrowed from Scarlet (see `docs/design/scarlet-notes.md`). Our colours stay: black + lime. **Light is the default, dark is a toggle** (saved per user). Where this section conflicts with the dark-only rules above (borders, shadows, gradients, uppercase numbers), this section wins for `/dashboard`. Marketing site keeps the rules above.
+
+**Tiles**
+- Borderless. Dark: `panel` fill + faint top highlight (`inset 0 1px 0 rgba(255,255,255,.06)`). Light: white fill + soft shadow (`0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(16,24,40,.06)`).
+- Radius 24. Padding 20 to 24. Gutter 16. Inner rows and chips: pill (9999).
+- One **hero tile** per page: gradient 135deg, dark to lime tint (`#0f1012` to `#2a3300`), lime numbers. Light mode: same tile, still dark. Everything else neutral.
+- Header: 14px label, plus a 28px soft circle (`panel-2` dark, `#f2f3f5` light) holding a 16px icon, 1.5px stroke, round caps. Icons only in tile headers (sidebar icons are bare).
+- Big numbers: 48px, weight 300, `ink`. Unit and caption 14px `ink-3`. Hierarchy by size and grey, not bold. Space Grotesk stays for page titles and marketing.
+
+**Background**
+- Dark: black page, one soft lime bloom (8 to 12% opacity, blurred ~120px) behind the hero tile only. Never behind text-heavy rows.
+- Light: page `#f2f3f5` (pale grey). Lime only as a highlight block (a word, a tag, the active pill), never as text on white.
+- Blueprint grid: marketing only. Not in the dashboard.
+
+**Tables**
+- No row lines. Row height 44px. Hover: tint (`panel-2` dark, `#f6f7f9` light). Status = dot + word in a pill (`ok` / `warn` / `bad`, small tinted fill). Problems first.
+
+**Tile mode / Customize**
+- Default view is a set of tiles on a 12-column grid. A **Customize** button (dark, top right) switches to edit mode: drag handle on each tile, remove (x), and a dashed "+ Add tile" card at the end. Done saves.
+- Tile layout and visible tiles are saved per user. New users get the default set.
+- **Recent activity is on top** (first tile or strip under the title), newest first. "Needs you" (corrections, failed inspections) comes right after. Not at the bottom.
+
+### Collapsible sidebar template
+- Width: 200px open, 64px collapsed (icons only, label in a tooltip). Toggle at the bottom of the sidebar. No border; separated by space.
+- Row 36px, icon 16px, label 14px. Active: lime-tinted pill (lime at 14% fill, lime icon and label; light mode: lime-ink text on a lime 30% block). Inactive: `ink-3`.
+- **Core items:** Dashboard, Permits, Jobs, Settings (Settings pinned at the bottom). No Cities item: cities are an "Add cities" button on the Permits page, and city logins live in Settings.
+- **Coming soon group:** Brain, Agents. Greyed, not clickable, grey `Soon` pill (hidden when collapsed, dot instead).
+- **Add a module = one entry** in the nav list (one file): `{ icon, label, route, soon?: true }`. `soon: true` greys it and moves it to the Coming soon group. Remove `soon` to ship it. No other edits.
+- **Collapse state** is saved per user (localStorage, key `bc.sidebar`), applied before first paint so it doesn't flash. On phones the sidebar becomes a bottom bar with the core items; the toggle is hidden.
+
 ## Changelog
+- 2026-11-30: Sidebar core items are Dashboard, Permits, Jobs, Settings. Cities is an "Add cities" button on Permits, not a nav item.
+- 2026-11-30: Added "Dashboard (Scarlet-inspired)" and the collapsible sidebar template. Trace chose all starred options (borderless tiles, radius 24, one hero gradient tile, one lime bloom, grid on marketing only, light 48px numbers, 200/64 sidebar, 28px icon circles, light-first, rowless tables).
 - 2026-11-22: First version, from the Higgsfield MCP page. Hi-vis lime chosen because it is already safety-vest color.
 - 2026-11-22: Website rebuilt on these rules. Added the mobile layout lessons.
 - 2026-11-26: Permit dashboard (`/dashboard`) built on these rules. Added status chip and problem-first notes.
